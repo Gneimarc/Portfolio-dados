@@ -1,0 +1,192 @@
+{
+ "real": {
+  "internacoes": 101766,
+  "elegiveis_reinternacao": 99343,
+  "permanencia_media": 4.4,
+  "permanencia_mediana": 4,
+  "reinternacao_30d_pct": 11.39,
+  "mortalidade_pct": 1.62
+ },
+ "reint_por_especialidade": {
+  "Nephrology": {
+   "n": 1539,
+   "pct": 16.1,
+   "los": 5.0
+  },
+  "Family/GeneralPractice": {
+   "n": 7252,
+   "pct": 12.1,
+   "los": 4.4
+  },
+  "InternalMedicine": {
+   "n": 14237,
+   "pct": 11.5,
+   "los": 4.6
+  },
+  "Emergency/Trauma": {
+   "n": 7419,
+   "pct": 11.4,
+   "los": 4.4
+  },
+  "Surgery-General": {
+   "n": 3059,
+   "pct": 11.2,
+   "los": 4.5
+  },
+  "Orthopedics": {
+   "n": 1392,
+   "pct": 10.8,
+   "los": 4.0
+  },
+  "Radiologist": {
+   "n": 1121,
+   "pct": 9.1,
+   "los": 3.5
+  },
+  "Cardiology": {
+   "n": 5279,
+   "pct": 8.0,
+   "los": 3.5
+  },
+  "Orthopedics-Reconstructive": {
+   "n": 1230,
+   "pct": 7.5,
+   "los": 3.9
+  }
+ },
+ "reint_por_idade": {
+  "[0-10)": {
+   "n": 160,
+   "pct": 1.9
+  },
+  "[10-20)": {
+   "n": 690,
+   "pct": 5.8
+  },
+  "[20-30)": {
+   "n": 1649,
+   "pct": 14.3
+  },
+  "[30-40)": {
+   "n": 3764,
+   "pct": 11.3
+  },
+  "[40-50)": {
+   "n": 9607,
+   "pct": 10.7
+  },
+  "[50-60)": {
+   "n": 17060,
+   "pct": 9.8
+  },
+  "[60-70)": {
+   "n": 22059,
+   "pct": 11.3
+  },
+  "[70-80)": {
+   "n": 25331,
+   "pct": 12.1
+  },
+  "[80-90)": {
+   "n": 16434,
+   "pct": 12.6
+  },
+  "[90-100)": {
+   "n": 2589,
+   "pct": 11.9
+  }
+ },
+ "reint_por_permanencia": {
+  "(0, 2]": 9.3,
+  "(2, 4]": 11.3,
+  "(4, 6]": 12.5,
+  "(6, 9]": 13.9,
+  "(9, 14]": 13.3
+ },
+ "modelo": {
+  "auc": 0.633,
+  "corte": 0.113,
+  "sensibilidade": 0.505,
+  "especificidade": 0.681,
+  "precisao": 0.167,
+  "matriz": {
+   "tp": 1664,
+   "fp": 8313,
+   "fn": 1633,
+   "tn": 17733
+  },
+  "coeficientes": {
+   "idade_mid": 0.102,
+   "time_in_hospital": 0.081,
+   "num_medications": 0.034,
+   "number_diagnoses": 0.075,
+   "number_inpatient": 0.35,
+   "number_emergency": 0.029,
+   "emergencia": 0.023,
+   "insulina": 0.058,
+   "mudou_medicacao": -0.004
+  },
+  "odds_ratio_por_dp": {
+   "idade_mid": 1.11,
+   "time_in_hospital": 1.08,
+   "num_medications": 1.04,
+   "number_diagnoses": 1.08,
+   "number_inpatient": 1.42,
+   "number_emergency": 1.03,
+   "emergencia": 1.02,
+   "insulina": 1.06,
+   "mudou_medicacao": 1.0
+  }
+ },
+ "operacional_sintetico": {
+  "por_especialidade": {
+   "Cardiologia": {
+    "ocupacao_pct": 84.47,
+    "giro_leito_mes": 5.27,
+    "permanencia_implicita": 4.88,
+    "espera_min": 85.69,
+    "cancelamento_pct": 3.8
+   },
+   "Cirurgia Geral": {
+    "ocupacao_pct": 76.75,
+    "giro_leito_mes": 5.64,
+    "permanencia_implicita": 4.14,
+    "espera_min": 69.75,
+    "cancelamento_pct": 3.33
+   },
+   "Clínica Médica": {
+    "ocupacao_pct": 81.39,
+    "giro_leito_mes": 4.74,
+    "permanencia_implicita": 5.22,
+    "espera_min": 96.07,
+    "cancelamento_pct": 4.15
+   },
+   "Ortopedia": {
+    "ocupacao_pct": 70.51,
+    "giro_leito_mes": 6.06,
+    "permanencia_implicita": 3.54,
+    "espera_min": 66.12,
+    "cancelamento_pct": 3.96
+   },
+   "Pediatria": {
+    "ocupacao_pct": 68.03,
+    "giro_leito_mes": 6.62,
+    "permanencia_implicita": 3.13,
+    "espera_min": 54.98,
+    "cancelamento_pct": 3.78
+   },
+   "UTI Adulto": {
+    "ocupacao_pct": 89.35,
+    "giro_leito_mes": 4.29,
+    "permanencia_implicita": 6.34,
+    "espera_min": 54.8,
+    "cancelamento_pct": 4.5
+   }
+  },
+  "ocupacao_pico_mes": "2025-07",
+  "ocupacao_pico_pct": 81.9,
+  "cancelamento_pico_mes": "2025-04",
+  "cancelamento_pico_pct": 4.9
+ },
+ "correlacao_ocupacao_espera": 0.341
+}

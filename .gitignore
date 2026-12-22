@@ -1,0 +1,7 @@
+# Dados brutos e processados (baixar/gerar pelos scripts de cada projeto)
+**/dados/brutos/
+**/dados/processados/
+*.db
+*.data
+__pycache__/
+.venv/

@@ -1,0 +1,28 @@
+|--- cat__conta_corrente_A14 <= 0.50
+|   |--- num__duracao_meses <= -0.78
+|   |   |--- cat__propriedades_A121 <= 0.50
+|   |   |   |--- class: 1
+|   |   |--- cat__propriedades_A121 >  0.50
+|   |   |   |--- class: 0
+|   |--- num__duracao_meses >  -0.78
+|   |   |--- cat__poupanca_A61 <= 0.50
+|   |   |   |--- cat__estado_civil_sexo_A93 <= 0.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- cat__estado_civil_sexo_A93 >  0.50
+|   |   |   |   |--- class: 0
+|   |   |--- cat__poupanca_A61 >  0.50
+|   |   |   |--- num__duracao_meses <= -0.36
+|   |   |   |   |--- class: 1
+|   |   |   |--- num__duracao_meses >  -0.36
+|   |   |   |   |--- class: 1
+|--- cat__conta_corrente_A14 >  0.50
+|   |--- cat__outros_parcelamentos_A141 <= 0.50
+|   |   |--- num__duracao_meses <= 1.15
+|   |   |   |--- cat__historico_credito_A34 <= 0.50
+|   |   |   |   |--- class: 0
+|   |   |   |--- cat__historico_credito_A34 >  0.50
+|   |   |   |   |--- class: 0
+|   |   |--- num__duracao_meses >  1.15
+|   |   |   |--- class: 0
+|   |--- cat__outros_parcelamentos_A141 >  0.50
+|   |   |--- class: 1

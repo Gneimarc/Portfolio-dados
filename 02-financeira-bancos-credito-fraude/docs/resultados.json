@@ -1,0 +1,99 @@
+{
+  "eda": {
+    "n": 1000,
+    "taxa_mau": 0.3,
+    "valor_mediano_bom": 2244.0,
+    "valor_mediano_mau": 2574.5,
+    "taxa_mau_por_conta": {
+      "sem conta": 0.1168,
+      ">= 200 DM": 0.2222,
+      "0–200 DM": 0.3903,
+      "< 0 DM": 0.4927
+    },
+    "taxa_mau_por_historico": {
+      "atrasos no passado": 0.3182,
+      "conta crítica/outros créditos": 0.1706,
+      "pagos até aqui": 0.3189,
+      "sem crédito/sem atraso": 0.625,
+      "todos pagos": 0.5714
+    }
+  },
+  "teste": {
+    "Regressão logística": {
+      "modelo": "Regressão logística",
+      "acuracia": 0.7267,
+      "auc_roc": 0.8031,
+      "auc_pr": 0.6414,
+      "relatorio": "              precision    recall  f1-score   support\n\n         bom      0.876     0.710     0.784       210\n         mau      0.531     0.767     0.627        90\n\n    accuracy                          0.727       300\n   macro avg      0.704     0.738     0.706       300\nweighted avg      0.773     0.727     0.737       300\n"
+    },
+    "Árvore de decisão (prof. 4)": {
+      "modelo": "Árvore de decisão (prof. 4)",
+      "acuracia": 0.6167,
+      "auc_roc": 0.6977,
+      "auc_pr": 0.4507,
+      "relatorio": "              precision    recall  f1-score   support\n\n         bom      0.828     0.571     0.676       210\n         mau      0.419     0.722     0.531        90\n\n    accuracy                          0.617       300\n   macro avg      0.623     0.647     0.603       300\nweighted avg      0.705     0.617     0.632       300\n"
+    }
+  },
+  "cv_logistica_auc": 0.7846,
+  "maiores_coeficientes_risco": {
+    "cat__finalidade_A46": 1.049,
+    "cat__trabalhador_estrangeiro_A201": 0.627,
+    "cat__poupanca_A61": 0.615,
+    "cat__propriedades_A124": 0.602,
+    "cat__conta_corrente_A11": 0.579,
+    "cat__emprego_desde_A71": 0.538,
+    "cat__outros_parcelamentos_A141": 0.451,
+    "cat__moradia_A151": 0.423
+  },
+  "menores_coeficientes_risco": {
+    "cat__conta_corrente_A14": -1.033,
+    "cat__historico_credito_A34": -0.843,
+    "cat__trabalhador_estrangeiro_A202": -0.734,
+    "cat__emprego_desde_A74": -0.709,
+    "cat__finalidade_A41": -0.663,
+    "cat__finalidade_A410": -0.64,
+    "cat__poupanca_A64": -0.626,
+    "cat__outros_garantidores_A103": -0.514
+  },
+  "cutoff": {
+    "corte_otimo_prob_mau": 0.4,
+    "custo_unidades_teste": 146.0,
+    "custo_corte_050": 166.0,
+    "matriz_no_corte_otimo": {
+      "TN_bom_aprovado": 134,
+      "FP_bom_recusado": 76,
+      "FN_mau_aprovado": 14,
+      "TP_mau_recusado": 76
+    },
+    "ticket_mediano_DM": 2319.5,
+    "perda_ilustrativa_por_FN_R$": 1159.75,
+    "margem_perdida_por_FP_R$": 231.95,
+    "custo_total_ilustrativo_R$_teste": 33864.7
+  },
+  "faixas_risco": [
+    {
+      "faixa_risco": "A baixo",
+      "clientes": 214,
+      "taxa_mau_real": 0.0607,
+      "valor_total": 546098
+    },
+    {
+      "faixa_risco": "B médio",
+      "clientes": 181,
+      "taxa_mau_real": 0.1381,
+      "valor_total": 489317
+    },
+    {
+      "faixa_risco": "C alto",
+      "clientes": 198,
+      "taxa_mau_real": 0.2525,
+      "valor_total": 576368
+    },
+    {
+      "faixa_risco": "D muito alto",
+      "clientes": 407,
+      "taxa_mau_real": 0.5209,
+      "valor_total": 1659475
+    }
+  ]
+}

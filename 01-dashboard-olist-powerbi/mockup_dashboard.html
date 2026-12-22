@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Mockup — Dashboard Olist (Projeto 1 do portfólio)</title>
+<style>
+ body{font-family:system-ui,Arial,sans-serif;background:#ECEFF1;margin:0;padding:24px;color:#263238}
+ .painel{max-width:1180px;margin:auto;background:#fff;border-radius:14px;padding:24px;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+ h1{color:#1565C0;margin:0 0 4px} .sub{color:#607D8B;margin-bottom:18px}
+ .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+ .kpi{background:#E3F2FD;border-top:4px solid #1565C0;border-radius:10px;padding:14px}
+ .kpi.verde{background:#E0F2F1;border-top-color:#00897B}
+ .kpi .rotulo{font-size:13px;color:#455A64} .kpi .valor{font-size:24px;font-weight:700}
+ .grade{display:grid;grid-template-columns:1fr 1fr;gap:16px} @media(max-width:800px){.grade{grid-template-columns:1fr}}
+ img{width:100%;border:1px solid #CFD8DC;border-radius:10px}
+ .nota{font-size:13px;color:#607D8B;margin-top:16px}
+</style></head><body><div class="painel">
+<h1>Dashboard de E-commerce — Olist</h1>
+<div class="sub">Mockup do painel Power BI · dados reais públicos 2016–2018 · receita sem frete · pedidos válidos (entregues/enviados/faturados/aprovados)</div>
+<div class="kpis">
+ <div class="kpi"><div class="rotulo">Receita</div><div class="valor">R$ 13.433.961,52</div></div>
+ <div class="kpi"><div class="rotulo">Pedidos válidos</div><div class="valor">97.901</div></div>
+ <div class="kpi"><div class="rotulo">Ticket médio</div><div class="valor">R$ 137,22</div></div>
+ <div class="kpi verde"><div class="rotulo">Clientes únicos</div><div class="valor">94.699</div></div>
+ <div class="kpi verde"><div class="rotulo">Taxa de atraso</div><div class="valor">8,11%</div></div>
+ <div class="kpi verde"><div class="rotulo">Avaliação média</div><div class="valor">4,09 / 5</div></div>
+</div>
+<div class="grade">
+ <img src="imagens/01_receita_mensal.png" alt="Receita mensal">
+ <img src="imagens/02_top_categorias.png" alt="Top categorias">
+ <img src="imagens/03_receita_uf.png" alt="Receita por UF">
+ <img src="imagens/04_atraso_x_nota.png" alt="Atraso versus nota">
+ <img src="imagens/05_mix_pagamento.png" alt="Mix de pagamento">
+</div>
+<p class="nota">Páginas do painel final: 1) Visão geral (KPIs, série mensal, categorias, segmentações de ano/UF/categoria) ·
+2) Logística e satisfação (atraso, tempo de entrega, frete % por UF, pagamento) ·
+3) Produto e vendedor (participação por categoria, top vendedores).
+Fonte: Brazilian E-Commerce Public Dataset by Olist, CC BY-NC-SA 4.0.</p>
+</div></body></html>

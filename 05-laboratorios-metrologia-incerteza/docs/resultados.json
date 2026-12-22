@@ -1,0 +1,178 @@
+{
+  "aviso": "Dados SIMULADOS (semente 42) — método real, valores de estudo.",
+  "orcamento_incerteza": {
+    "n_leituras": 10,
+    "erro_medio_c": 0.168,
+    "desvio_padrao_c": 0.0377,
+    "uc_c": 0.0585,
+    "gl_efetivos": 2148.6,
+    "k": 1.961,
+    "U_expandida_c": 0.1146,
+    "resultado": "erro = +0.17 °C ± 0.11 °C (k=1.96, ~95%)",
+    "tur_mpe_sobre_U": 4.36,
+    "tabela": [
+      {
+        "fonte": "Uniformidade do banho (±0,06)",
+        "tipo": "B",
+        "entrada": 0.06,
+        "divisor": 1.7321,
+        "u": 0.03464,
+        "c": 1.0,
+        "gl": null,
+        "contribuicao_pct": 35.1
+      },
+      {
+        "fonte": "Imersão/condução na haste (±0,05)",
+        "tipo": "B",
+        "entrada": 0.05,
+        "divisor": 1.7321,
+        "u": 0.02887,
+        "c": 1.0,
+        "gl": null,
+        "contribuicao_pct": 24.4
+      },
+      {
+        "fonte": "Estabilidade do banho (±0,04)",
+        "tipo": "B",
+        "entrada": 0.04,
+        "divisor": 1.7321,
+        "u": 0.02309,
+        "c": 1.0,
+        "gl": null,
+        "contribuicao_pct": 15.6
+      },
+      {
+        "fonte": "Padrão de referência (certificado)",
+        "tipo": "B",
+        "entrada": 0.04,
+        "divisor": 2.0,
+        "u": 0.02,
+        "c": 1.0,
+        "gl": 50,
+        "contribuicao_pct": 11.7
+      },
+      {
+        "fonte": "Deriva do padrão desde a calibração (±0,03)",
+        "tipo": "B",
+        "entrada": 0.03,
+        "divisor": 1.7321,
+        "u": 0.01732,
+        "c": 1.0,
+        "gl": null,
+        "contribuicao_pct": 8.8
+      },
+      {
+        "fonte": "Repetibilidade (Tipo A)",
+        "tipo": "A",
+        "entrada": 0.0377,
+        "divisor": 3.1623,
+        "u": 0.01191,
+        "c": 1.0,
+        "gl": 9,
+        "contribuicao_pct": 4.1
+      },
+      {
+        "fonte": "Resolução 0,01 °C (±0,005)",
+        "tipo": "B",
+        "entrada": 0.005,
+        "divisor": 1.7321,
+        "u": 0.00289,
+        "c": 1.0,
+        "gl": null,
+        "contribuicao_pct": 0.2
+      }
+    ]
+  },
+  "en_e_aceitacao": [
+    {
+      "instrumento": "T-042",
+      "erro_c": 0.18,
+      "U_c": 0.12,
+      "En": 0.23,
+      "en_satisfatorio": true,
+      "decisao_mpe": "APROVADO"
+    },
+    {
+      "instrumento": "T-101",
+      "erro_c": -0.07,
+      "U_c": 0.1,
+      "En": 0.18,
+      "en_satisfatorio": true,
+      "decisao_mpe": "APROVADO"
+    },
+    {
+      "instrumento": "T-102",
+      "erro_c": 0.31,
+      "U_c": 0.14,
+      "En": 0.13,
+      "en_satisfatorio": true,
+      "decisao_mpe": "APROVADO"
+    },
+    {
+      "instrumento": "T-103",
+      "erro_c": -0.44,
+      "U_c": 0.16,
+      "En": 0.23,
+      "en_satisfatorio": true,
+      "decisao_mpe": "CONDICIONAL (risco compartilhado)"
+    },
+    {
+      "instrumento": "T-104",
+      "erro_c": 0.12,
+      "U_c": 0.11,
+      "En": 1.32,
+      "en_satisfatorio": false,
+      "decisao_mpe": "APROVADO"
+    },
+    {
+      "instrumento": "T-105",
+      "erro_c": 0.58,
+      "U_c": 0.15,
+      "En": 0.19,
+      "en_satisfatorio": true,
+      "decisao_mpe": "CONDICIONAL (risco compartilhado)"
+    }
+  ],
+  "estudo_rr": {
+    "operadores": 3,
+    "instrumentos": 5,
+    "replicas": 3,
+    "sigma_repetibilidade_c": 0.0251,
+    "sigma_operador_c": 0.0184,
+    "sigma_interacao_c": 0.0,
+    "sigma_grr_c": 0.0311,
+    "sigma_peca_c": 0.0594,
+    "pct_grr_tolerancia_6sigma": 18.7,
+    "pct_grr_variacao_total": 46.4,
+    "ndc": 2,
+    "leitura": "<10% da tolerância: excelente; 10–30%: aceitável conforme custo/criticidade; >30%: melhorar o sistema de medição (AIAG)."
+  },
+  "carta_controle_deriva": {
+    "linha_base_meses": 12,
+    "centro_c": 50.0201,
+    "s_base_c": 0.0259,
+    "lic_c": 49.9424,
+    "lsc_c": 50.0977,
+    "meses_fora_dos_limites": [
+      19
+    ],
+    "deriva_c_por_mes": 0.00385,
+    "deriva_c_por_ano": 0.0462,
+    "p_valor_deriva": 6.846558652076238e-07,
+    "limite_deriva_c": 0.1667,
+    "meses_ate_limite_deriva": 43.3,
+    "intervalo_recomendado_meses": 12
+  },
+  "monte_carlo": {
+    "n_simulacoes": 200000,
+    "media_c": 0.168,
+    "desvio_padrao_c": 0.0584,
+    "intervalo_95_c": [
+      0.0544,
+      0.2809
+    ],
+    "semi_largura_95_c": 0.1132,
+    "uc_analitico_c": 0.0585,
+    "U_analitico_c": 0.1146
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "pareto_real": {
+    "Outros defeitos": {
+      "n": 673,
+      "pct": 34.7,
+      "acum_pct": 34.7
+    },
+    "Protuberâncias": {
+      "n": 402,
+      "pct": 20.7,
+      "acum_pct": 55.4
+    },
+    "Arranhão K": {
+      "n": 391,
+      "pct": 20.1,
+      "acum_pct": 75.5
+    },
+    "Arranhão Z": {
+      "n": 190,
+      "pct": 9.8,
+      "acum_pct": 85.3
+    },
+    "Pastry (massa)": {
+      "n": 158,
+      "pct": 8.1,
+      "acum_pct": 93.5
+    },
+    "Manchas": {
+      "n": 72,
+      "pct": 3.7,
+      "acum_pct": 97.2
+    },
+    "Sujeira": {
+      "n": 55,
+      "pct": 2.8,
+      "acum_pct": 100.0
+    },
+    "_total_chapas": 1941
+  },
+  "cartas": {
+    "lsc_x": 25.0204,
+    "lic_x": 24.9778,
+    "lc_x": 24.9991,
+    "lsc_r": 0.0781,
+    "lic_r": 0.0,
+    "lc_r": 0.0369,
+    "sigma_dentro_mm": 0.0159
+  },
+  "nelson": {
+    "1_ponto_fora_3sigma": [
+      26,
+      28,
+      30,
+      32,
+      33,
+      34,
+      36,
+      37,
+      38,
+      39,
+      40
+    ],
+    "2_nove_mesmo_lado": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40
+    ],
+    "3_seis_tendencia": [],
+    "5_dois_de_tres_zona_A": [
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40
+    ]
+  },
+  "capacidade": {
+    "fase_estavel_sub1_25": {
+      "media": 24.9991,
+      "sigma": 0.0159,
+      "Cp": 2.1,
+      "Cpk": 2.08,
+      "ppm_esperado": 0.0
+    },
+    "apos_deslocamento_sub26_40": {
+      "media": 25.0299,
+      "sigma": 0.0159,
+      "Cp": 2.1,
+      "Cpk": 1.47,
+      "ppm_esperado": 5.1
+    },
+    "especificacao_mm": [
+      24.9,
+      25.1
+    ]
+  },
+  "gage_rr": {
+    "sigma_repetibilidade": 0.0103,
+    "sigma_reprodutibilidade": 0.0094,
+    "sigma_grr": 0.0139,
+    "sigma_peca": 0.0299,
+    "pct_grr": 42.2,
+    "ndc": 3.0,
+    "pct_tolerancia": 41.8
+  }
+}
