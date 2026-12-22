@@ -1,0 +1,208 @@
+{
+ "base_real_uci": {
+  "internacoes": 99343,
+  "manhas_teste": 130106,
+  "n_manhas": 130106,
+  "taxa_alta_hoje": 0.2291,
+  "auc": 0.609,
+  "brier": 0.1718,
+  "brier_taxa_base": 0.1766,
+  "corte": 0.35,
+  "precisao": 0.403,
+  "sensibilidade": 0.07,
+  "especificidade": 0.969,
+  "matriz": {
+   "tp": 2080,
+   "fp": 3080,
+   "fn": 27723,
+   "tn": 97223
+  },
+  "mae_dias_restantes_modelo": 1.976,
+  "mae_dias_restantes_mediana": 1.973,
+  "coeficientes": {
+   "intercepto": -1.319,
+   "dias=1": 0.419,
+   "dias=2": 0.772,
+   "dias=3": 0.854,
+   "dias=4": 0.824,
+   "dias=5-6": 0.868,
+   "dias=7-9": 0.97,
+   "dias>=10": 1.65,
+   "idade/10": -0.079,
+   "urgencia": 0.073,
+   "eletiva": 0.037,
+   "internacoes_previas": -0.092,
+   "emergencias_previas": 0.046,
+   "sexo_f": -0.039,
+   "espec:InternalMedicine": -0.028,
+   "espec:Emergency/Trauma": 0.067,
+   "espec:Family/GeneralPractice": 0.047,
+   "espec:Cardiology": 0.382,
+   "espec:Surgery-General": 0.005,
+   "espec:Nephrology": -0.233,
+   "espec:Orthopedics": 0.243
+  }
+ },
+ "hospital_simulado": {
+  "n_manhas": 64784,
+  "taxa_alta_hoje": 0.2087,
+  "auc": 0.718,
+  "brier": 0.1486,
+  "brier_taxa_base": 0.1651,
+  "corte": 0.35,
+  "precisao": 0.441,
+  "sensibilidade": 0.316,
+  "especificidade": 0.894,
+  "matriz": {
+   "tp": 4275,
+   "fp": 5424,
+   "fn": 9243,
+   "tn": 45842
+  },
+  "mae_dias_restantes": 1.984,
+  "coeficientes": {
+   "intercepto": -0.139,
+   "dias=1": 0.586,
+   "dias=2": 0.988,
+   "dias=3": 1.183,
+   "dias=4": 1.358,
+   "dias=5-6": 1.596,
+   "dias=7-9": 1.899,
+   "dias>=10": 2.197,
+   "idade/10": -0.121,
+   "comorbidades": -0.208,
+   "gravidade": -0.379,
+   "exame_pendente": -0.568,
+   "parecer_pendente": -0.646,
+   "origem_emergencia": -0.187,
+   "fim_de_semana": -0.424,
+   "espec:Cardiologia": 0.214,
+   "espec:Cirurgia Geral": 0.252,
+   "espec:Ortopedia": 0.712,
+   "espec:Pediatria": 0.188,
+   "espec:UTI Adulto": -0.09
+  }
+ },
+ "agregado_diario": {
+  "mae_altas_dia": 3.61,
+  "altas_reais_media_dia": 35.2,
+  "correlacao_esperado_real": 0.899
+ },
+ "intervencao_simulada": {
+  "sinalizados_total_dia": 25.3,
+  "precisao_sinalizacao_pct": 44.1,
+  "sensibilidade_cenarios": {
+   "antecipacao_metade": {
+    "horas_leito_antecipadas_dia": 14.1,
+    "leitos_prontos_ate_14h_dia": 1.62
+   },
+   "antecipacao_base": {
+    "horas_leito_antecipadas_dia": 19.9,
+    "leitos_prontos_ate_14h_dia": 2.36
+   },
+   "antecipacao_1,5x": {
+    "horas_leito_antecipadas_dia": 25.7,
+    "leitos_prontos_ate_14h_dia": 3.22
+   }
+  },
+  "altas_reais_dia": 35.2,
+  "altas_sinalizadas_p>=0,35_dia": 11.1,
+  "cobertura_sinalizacao_pct": 31.6,
+  "leitos_prontos_ate_12h_base_dia": 0.03,
+  "leitos_prontos_ate_12h_intervencao_dia": 0.43,
+  "leitos_prontos_ate_14h_base_dia": 0.59,
+  "leitos_prontos_ate_14h_intervencao_dia": 2.36,
+  "horas_leito_antecipadas_dia": 19.9,
+  "espera_evitada_horas_dia_premissa80": 15.9,
+  "espera_evitada_min_por_admissao": 26.1
+ },
+ "painel_exemplo": {
+  "data": "2025-10-27",
+  "resumo": [
+   {
+    "especialidade": "Clínica Médica",
+    "leitos": 70,
+    "ocupados_7h": 64,
+    "ocupacao_pct": 91.4,
+    "altas_esperadas_hoje": 13.9,
+    "altas_provaveis_p>=0,35": 10,
+    "leitos_liberando_ate_amanha": 25.6,
+    "demanda_esperada_admissoes": 12.4,
+    "saldo_esperado_hoje": 1.6,
+    "fila_espera_ps": 0
+   },
+   {
+    "especialidade": "Cardiologia",
+    "leitos": 30,
+    "ocupados_7h": 26,
+    "ocupacao_pct": 86.7,
+    "altas_esperadas_hoje": 4.7,
+    "altas_provaveis_p>=0,35": 1,
+    "leitos_liberando_ate_amanha": 9.2,
+    "demanda_esperada_admissoes": 5.1,
+    "saldo_esperado_hoje": -0.5,
+    "fila_espera_ps": 0
+   },
+   {
+    "especialidade": "Cirurgia Geral",
+    "leitos": 45,
+    "ocupados_7h": 40,
+    "ocupacao_pct": 88.9,
+    "altas_esperadas_hoje": 10.8,
+    "altas_provaveis_p>=0,35": 13,
+    "leitos_liberando_ate_amanha": 19.5,
+    "demanda_esperada_admissoes": 9.1,
+    "saldo_esperado_hoje": 1.6,
+    "fila_espera_ps": 0
+   },
+   {
+    "especialidade": "Ortopedia",
+    "leitos": 30,
+    "ocupados_7h": 26,
+    "ocupacao_pct": 86.7,
+    "altas_esperadas_hoje": 8.2,
+    "altas_provaveis_p>=0,35": 11,
+    "leitos_liberando_ate_amanha": 14.3,
+    "demanda_esperada_admissoes": 5.5,
+    "saldo_esperado_hoje": 2.7,
+    "fila_espera_ps": 0
+   },
+   {
+    "especialidade": "Pediatria",
+    "leitos": 20,
+    "ocupados_7h": 16,
+    "ocupacao_pct": 80.0,
+    "altas_esperadas_hoje": 5.1,
+    "altas_provaveis_p>=0,35": 6,
+    "leitos_liberando_ate_amanha": 8.9,
+    "demanda_esperada_admissoes": 4.2,
+    "saldo_esperado_hoje": 0.9,
+    "fila_espera_ps": 0
+   },
+   {
+    "especialidade": "UTI Adulto",
+    "leitos": 25,
+    "ocupados_7h": 23,
+    "ocupacao_pct": 92.0,
+    "altas_esperadas_hoje": 4.8,
+    "altas_provaveis_p>=0,35": 2,
+    "leitos_liberando_ate_amanha": 8.7,
+    "demanda_esperada_admissoes": 4.9,
+    "saldo_esperado_hoje": -0.1,
+    "fila_espera_ps": 0
+   }
+  ]
+ },
+ "simulado": {
+  "internacoes": 26706,
+  "permanencia_media_por_especialidade": {
+   "Cardiologia": 5.26,
+   "Cirurgia Geral": 4.38,
+   "Clínica Médica": 5.49,
+   "Ortopedia": 3.76,
+   "Pediatria": 3.29,
+   "UTI Adulto": 6.54
+  },
+  "hora_media_alta": 16.18
+ }
+}

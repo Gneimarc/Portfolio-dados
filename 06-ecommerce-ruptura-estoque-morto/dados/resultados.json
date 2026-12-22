@@ -1,0 +1,47 @@
+{
+  "skus_catalogo": 154,
+  "skus_ativos_180d": 129,
+  "capital_imobilizado_total_rs": 19163.29,
+  "capital_morto_rs": 5195.97,
+  "skus_mortos": 24,
+  "capital_parado_excesso_rs": 1388.55,
+  "pct_capital_morto_parado": 34.4,
+  "custo_carregamento_ano_rs": 4599.19,
+  "skus_repor_ja": 37,
+  "skus_repor_severidade_alta": 7,
+  "margem_em_risco_repor_rs": 518.06,
+  "receita_liquidacao_potencial_rs": 5342.16,
+  "capital_excedente_promover_rs": 706.53,
+  "acoes": {
+    "LIQUIDAR": {
+      "skus": 24,
+      "impacto_rs": 5342.16
+    },
+    "MONITORAR": {
+      "skus": 76,
+      "impacto_rs": 0.0
+    },
+    "PAUSAR_COMPRA": {
+      "skus": 12,
+      "impacto_rs": 202.98
+    },
+    "PROMOVER": {
+      "skus": 5,
+      "impacto_rs": 706.53
+    },
+    "REPOR_JA": {
+      "skus": 37,
+      "impacto_rs": 518.06
+    }
+  },
+  "parametros": {
+    "nivel_servico": 0.95,
+    "taxa_carregamento_anual": 0.24,
+    "dias_morto": 180,
+    "dias_parado": 90,
+    "cobertura_promover": 90.0,
+    "cobertura_pausar": 60.0,
+    "desconto_liquidacao": 0.4,
+    "dias_cobertura_alvo": 30
+  }
+}

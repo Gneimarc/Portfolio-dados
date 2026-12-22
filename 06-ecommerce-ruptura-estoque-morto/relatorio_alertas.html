@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>Alertas de estoque — loja-modelo</title>
+<style>body{font-family:system-ui,sans-serif;margin:2rem;color:#123}
+h1{color:#0b6e6e}table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #cfe3e3;padding:.4rem .6rem;text-align:left}
+th{background:#e6f4f4}.kpis{display:flex;gap:1rem;flex-wrap:wrap}
+.kpi{background:#eef7f7;border:1px solid #cfe3e3;border-radius:8px;padding:1rem}
+.kpi b{font-size:1.3rem;color:#0b6e6e}</style></head><body>
+<h1>Alertas de estoque — ruptura e estoque morto</h1>
+<p>Loja-modelo (vendedor real anonimizado da Olist, fotografia de 31/08/2018;
+estoque/custo simulados e declarados — ver README). Gerado por
+<code>src/ferramenta.py</code>. Em produção, este relatório iria por e-mail/
+WhatsApp toda segunda de manhã, só com o que mudou.</p>
+<div class="kpis">
+<div class="kpi">Capital imobilizado<br><b>R$ 19,163.29</b></div>
+<div class="kpi">Capital morto<br><b>R$ 5,195.97</b> (24 SKUs)</div>
+<div class="kpi">Repor já<br><b>37 SKUs</b><br>margem em risco R$ 518.06</div>
+<div class="kpi">Liquidação potencial<br><b>R$ 5,342.16</b></div>
+</div>
+<h2>Top 25 ações priorizadas</h2>
+<table><tr><th>#</th><th>SKU</th><th>Categoria</th><th>Ação</th><th>Estoque</th>
+<th>Cobertura (dias)</th><th>Risco ruptura</th><th>Impacto estimado</th></tr>
+<tr><td>1</td><td><code>1a176fab…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>6</td><td>∞</td><td>0%</td><td>R$ 1,076.40</td></tr>
+<tr><td>2</td><td><code>028b0b02…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>4</td><td>∞</td><td>0%</td><td>R$ 863.28</td></tr>
+<tr><td>3</td><td><code>14887e02…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>4</td><td>∞</td><td>0%</td><td>R$ 518.40</td></tr>
+<tr><td>4</td><td><code>22a0c6b3…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>7</td><td>∞</td><td>0%</td><td>R$ 483.00</td></tr>
+<tr><td>5</td><td><code>d011223d…</code></td><td>moveis_decoracao</td><td><b>PROMOVER</b></td><td>11</td><td>104</td><td>0%</td><td>R$ 552.39</td></tr>
+<tr><td>6</td><td><code>bbbfa3b8…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>2</td><td>∞</td><td>0%</td><td>R$ 276.00</td></tr>
+<tr><td>7</td><td><code>6e86c76c…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>4</td><td>∞</td><td>0%</td><td>R$ 259.20</td></tr>
+<tr><td>8</td><td><code>48619586…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>7</td><td>∞</td><td>0%</td><td>R$ 226.80</td></tr>
+<tr><td>9</td><td><code>cb91f8e9…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>2</td><td>∞</td><td>0%</td><td>R$ 201.60</td></tr>
+<tr><td>10</td><td><code>9ecdbd21…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>4</td><td>∞</td><td>0%</td><td>R$ 230.40</td></tr>
+<tr><td>11</td><td><code>6cc9186d…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>5</td><td>∞</td><td>0%</td><td>R$ 162.00</td></tr>
+<tr><td>12</td><td><code>a5e13022…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>7</td><td>∞</td><td>0%</td><td>R$ 134.40</td></tr>
+<tr><td>13</td><td><code>88f606f4…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>4</td><td>∞</td><td>0%</td><td>R$ 127.20</td></tr>
+<tr><td>14</td><td><code>8be6fb1a…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>2</td><td>∞</td><td>0%</td><td>R$ 144.00</td></tr>
+<tr><td>15</td><td><code>81e86433…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>3</td><td>∞</td><td>0%</td><td>R$ 140.40</td></tr>
+<tr><td>16</td><td><code>7b5d9a68…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>5</td><td>∞</td><td>0%</td><td>R$ 115.20</td></tr>
+<tr><td>17</td><td><code>7814c273…</code></td><td>moveis_decoracao</td><td><b>REPOR_JA</b></td><td>2</td><td>10</td><td>70%</td><td>R$ 152.96</td></tr>
+<tr><td>18</td><td><code>e27477bc…</code></td><td>moveis_decoracao</td><td><b>PROMOVER</b></td><td>3</td><td>270</td><td>0%</td><td>R$ 154.14</td></tr>
+<tr><td>19</td><td><code>8610ba48…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>4</td><td>∞</td><td>0%</td><td>R$ 74.40</td></tr>
+<tr><td>20</td><td><code>3fc389e2…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>3</td><td>∞</td><td>0%</td><td>R$ 55.80</td></tr>
+<tr><td>21</td><td><code>28270756…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>3</td><td>∞</td><td>0%</td><td>R$ 55.80</td></tr>
+<tr><td>22</td><td><code>26afe4ed…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>3</td><td>∞</td><td>0%</td><td>R$ 55.80</td></tr>
+<tr><td>23</td><td><code>95ae4833…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>1</td><td>∞</td><td>0%</td><td>R$ 45.60</td></tr>
+<tr><td>24</td><td><code>e14717f9…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>2</td><td>∞</td><td>0%</td><td>R$ 37.20</td></tr>
+<tr><td>25</td><td><code>1360c66d…</code></td><td>moveis_decoracao</td><td><b>LIQUIDAR</b></td><td>3</td><td>∞</td><td>0%</td><td>R$ 28.08</td></tr></table>
+<p><small>Impacto é estimativa pelas regras do README (margem em risco, receita de
+liquidação a 40% off, capital excedente a custo), não valor contábil.</small></p>
+</body></html>

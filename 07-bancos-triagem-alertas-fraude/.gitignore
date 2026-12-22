@@ -1,0 +1,3 @@
+# Base bruta (~143 MB): baixar com dados/baixar_dados.py, não versionar.
+dados/brutos/
+__pycache__/

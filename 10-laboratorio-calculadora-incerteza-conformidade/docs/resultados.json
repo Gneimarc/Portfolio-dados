@@ -1,0 +1,122 @@
+{
+  "instrumento": "Paquímetro digital 0–150 mm, ponto de 100 mm",
+  "leituras_mm": [
+    0.038,
+    0.041,
+    0.036,
+    0.04,
+    0.039,
+    0.037,
+    0.042,
+    0.038,
+    0.04,
+    0.039
+  ],
+  "erro_medio_mm": 0.039,
+  "s_mm": 0.00183,
+  "uc_mm": 0.00909,
+  "gl_efetivos": 1331.5,
+  "k": 1.962,
+  "U_mm": 0.01784,
+  "mpe_mm": 0.05,
+  "tur": 2.8,
+  "limite_aceitacao_com_guarda_mm": 0.03216,
+  "aceitacao_simples": "APROVADO",
+  "binaria_banda_guarda": "REPROVADO",
+  "nao_binaria": "APROVADO CONDICIONAL",
+  "risco_consumidor_pct": 11.32,
+  "monte_carlo": {
+    "n_simulacoes": 200000,
+    "semente": 42,
+    "media": 0.03902,
+    "desvio_padrao": 0.00909,
+    "semi_largura_95": 0.01768
+  },
+  "monte_carlo_intervalo_95_mm": [
+    0.02132,
+    0.05667
+  ],
+  "orcamento": [
+    {
+      "fonte": "Paralelismo das faces / alinhamento",
+      "tipo": "B",
+      "distribuicao": "retangular",
+      "entrada": 0.008,
+      "u": 0.004618802153517006,
+      "c": 1.0,
+      "gl": null,
+      "contribuicao_pct": 25.806451612903224,
+      "origem": "limites ±0.008"
+    },
+    {
+      "fonte": "Força de medição do operador",
+      "tipo": "B",
+      "distribuicao": "retangular",
+      "entrada": 0.007,
+      "u": 0.004041451884327381,
+      "c": 1.0,
+      "gl": null,
+      "contribuicao_pct": 19.758064516129036,
+      "origem": "limites ±0.007"
+    },
+    {
+      "fonte": "Bloco-padrão (certificado)",
+      "tipo": "B",
+      "distribuicao": "normal",
+      "entrada": 0.004,
+      "u": 0.004,
+      "c": 1.0,
+      "gl": 50,
+      "contribuicao_pct": 19.354838709677416,
+      "origem": "certificado U=0.008 (k=2)"
+    },
+    {
+      "fonte": "Temperatura (dilatação diferencial)",
+      "tipo": "B",
+      "distribuicao": "retangular",
+      "entrada": 0.006,
+      "u": 0.0034641016151377548,
+      "c": 1.0,
+      "gl": null,
+      "contribuicao_pct": 14.516129032258064,
+      "origem": "±0,006 mm estimados p/ ΔT do laboratório"
+    },
+    {
+      "fonte": "Resolução do mostrador",
+      "tipo": "B",
+      "distribuicao": "retangular",
+      "entrada": 0.005,
+      "u": 0.002886751345948129,
+      "c": 1.0,
+      "gl": null,
+      "contribuicao_pct": 10.080645161290322,
+      "origem": "resolução 0.01; a=d/2"
+    },
+    {
+      "fonte": "Deriva do bloco desde a calibração",
+      "tipo": "B",
+      "distribuicao": "retangular",
+      "entrada": 0.005,
+      "u": 0.002886751345948129,
+      "c": 1.0,
+      "gl": null,
+      "contribuicao_pct": 10.080645161290322,
+      "origem": "limites ±0.005"
+    },
+    {
+      "fonte": "Repetibilidade (Tipo A)",
+      "tipo": "A",
+      "distribuicao": "normal",
+      "entrada": 0.0005773502691896262,
+      "u": 0.0005773502691896262,
+      "c": 1.0,
+      "gl": 9.0,
+      "contribuicao_pct": 0.40322580645161354,
+      "origem": "n=10 leituras; s=0.00182574"
+    }
+  ],
+  "alertas": [
+    "TUR = 2,80 < 4: a incerteza consome mais de 1/4 da tolerância; aceitação simples sem banda de guarda é arriscada (prática clássica TUR ≥ 4:1).",
+    "As regras divergem neste ponto: a escolha da regra muda o veredito — ela precisa estar documentada e acordada com o cliente antes da medição (ISO/IEC 17025 §7.1.3/§7.8.6)."
+  ]
+}

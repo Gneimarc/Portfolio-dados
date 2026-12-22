@@ -1,0 +1,25 @@
+{
+  "corte": "2018-06-02",
+  "skus_no_corte": 126,
+  "previsao_90d": {
+    "unidades_reais": 352,
+    "unidades_previstas_recencia_rejeitada": 492.2,
+    "unidades_previstas_media_180": 319.0,
+    "mae_por_sku_recencia_rejeitada": 3.0,
+    "mae_por_sku_media_180": 2.673,
+    "vies_por_sku_recencia_rejeitada": 1.338,
+    "vies_por_sku_media_180": -0.28
+  },
+  "flag_parado_morto": {
+    "sem_venda_90d": {
+      "skus_marcados": 30,
+      "voltaram_a_vender_90d": 5,
+      "pct_que_nao_voltou": 83.3
+    },
+    "sem_venda_180d": {
+      "skus_marcados": 19,
+      "voltaram_a_vender_90d": 2,
+      "pct_que_nao_voltou": 89.5
+    }
+  }
+}

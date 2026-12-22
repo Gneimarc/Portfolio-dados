@@ -10,7 +10,7 @@ Cada projeto aqui é **reproduzível**: dados com fonte declarada, código que
 roda, decisões documentadas e números conferíveis. A ideia é que qualquer
 recrutador consiga refazer cada passo.
 
-## Plano dos 5 projetos (áreas diferentes)
+## Projetos de análise (5 áreas)
 
 | # | Projeto | Área | Pergunta central | Ferramentas | Status |
 |---|---------|------|------------------|-------------|--------|
@@ -20,10 +20,22 @@ recrutador consiga refazer cada passo.
 | 4 | Indicadores hospitalares (UCI Diabetes + censo sintético) | Hospital / saúde | Onde estão os gargalos assistenciais e operacionais? | Python, logística, SQL, BI | ✅ Pronto (`04-hospital-indicadores/`) |
 | 5 | Incerteza de medição e calibração | Laboratórios / metrologia | Qual a incerteza do resultado e o instrumento está apto? | Python, GUM, Monte Carlo, R&R, SQL | ✅ Pronto (`05-laboratorios-metrologia-incerteza/`) |
 
-A ordem não é aleatória: o Projeto 1 fecha a lacuna mais pedida nas vagas
-(Power BI/BI); os Projetos 3 e 5 usam a experiência real de metrologia e
-qualidade; os Projetos 2 e 4 abrem as portas de bancos e hospitais, dois
-grandes empregadores de analistas de dados.
+## Soluções para dores reais (5 áreas)
+
+Além das análises, cada área ganhou uma **ferramenta funcional** que ataca uma
+dor concreta de quem trabalha nela — com a dor documentada a partir de fontes
+reais, ação recomendada e resultado medido:
+
+| # | Solução | Dor que resolve | Resultado principal |
+|---|---------|-----------------|---------------------|
+| 6 | [Ruptura e estoque morto](06-ecommerce-ruptura-estoque-morto/) | Lojista descobre a ruptura quando o produto acabou e o estoque morto quando o dinheiro ficou preso | 37 SKUs em risco de ruptura e R$ 5.195,97 de capital morto identificados, com ações priorizadas em R$ |
+| 7 | [Triagem de alertas de fraude](07-bancos-triagem-alertas-fraude/) | 90–95% dos alertas antifraude são falsos positivos e consomem o analista | Capturar 80% do valor fraudado revisando 27 alertas, contra 1.552 na fila cronológica |
+| 8 | [Alerta precoce de não conformidade](08-industria-alerta-nao-conformidade/) | O defeito só aparece na inspeção final, virando retrabalho e refugo | Recall de 100% dos lotes não conformes com antecedência mediana de 3 lotes; custo evitado estimado de 51,2% |
+| 9 | [Previsão de alta e leitos](09-hospital-previsao-alta-leitos/) | Paciente esperando leito no PS enquanto a alta da enfermaria sai tarde | Painel da manhã com altas prováveis por especialidade; 19,9 horas-leito antecipadas/dia em simulação |
+| 10 | [Calculadora de incerteza e conformidade](10-laboratorio-calculadora-incerteza-conformidade/) | Incerteza calculada em planilha manual e decisão de conformidade sem regra documentada | Orçamento GUM + Monte Carlo + decisão ILAC-G8 com risco do consumidor, relatório pronto para o certificado |
+
+Cada solução é demonstrável (CLI + app Streamlit + SQL), tem testes
+automatizados e declara o que é dado real e o que é simulado.
 
 ## Organização das pastas
 
@@ -34,7 +46,12 @@ portfolio/
 ├── 02-financeira-bancos-credito-fraude/
 ├── 03-industria-qualidade-cep/
 ├── 04-hospital-indicadores/
-└── 05-laboratorios-metrologia-incerteza/  <- mesmo padrão: README, dados/, src/, sql/, imagens/, docs/
+├── 05-laboratorios-metrologia-incerteza/
+├── 06-ecommerce-ruptura-estoque-morto/          <- soluções: ferramenta + testes
+├── 07-bancos-triagem-alertas-fraude/
+├── 08-industria-alerta-nao-conformidade/
+├── 09-hospital-previsao-alta-leitos/
+└── 10-laboratorio-calculadora-incerteza-conformidade/
     ├── README.md              <- documentação minuciosa do projeto
     ├── dados/                 <- scripts de download/modelagem + CSVs
     ├── sql/                   <- DDL do modelo estrela + consultas
@@ -47,26 +64,26 @@ portfolio/
 
 ## Como apresentar o portfólio completo
 
-Os 5 projetos estão prontos. A apresentação muda conforme a vaga — não
-mostre os cinco de uma vez; abra pelo projeto da área e use os outros
-como prova de repertório:
+Os 10 projetos estão prontos. A apresentação muda conforme a vaga: abra
+pela **solução** da área (dor → ferramenta → resultado) e use a análise
+correspondente como prova de profundidade técnica:
 
 | Vaga | Projeto de abertura | Frase de abertura |
 |---|---|---|
-| BI / analista de dados | 1 — Olist/Power BI | "Modelei um e-commerce em estrela, com DAX documentado e SQL testado." |
-| Banco / financeira | 2 — Crédito/fraude | "Modelei inadimplência com custo de erro 5:1, não só AUC." |
-| Indústria / qualidade | 3 — CEP | "Cartas de controle e Cp/Cpk com processo fora de controle plantado e detectado." |
-| Hospital / saúde | 4 — Indicadores | "Reinternação em 30 dias com denominador correto e gargalo de UTI quantificado." |
-| Laboratório / metrologia | 5 — Incerteza/calibração | "Orçamento GUM completo validado por Monte Carlo; 75% da incerteza estava no banho." |
+| BI / e-commerce | 6 — Ruptura/estoque morto (+1) | "Construí uma ferramenta que aponta ruptura e estoque morto com ação e impacto em reais." |
+| Banco / financeira | 7 — Triagem de alertas (+2) | "Priorizei a fila antifraude por perda esperada: 80% do valor fraudado em 27 alertas." |
+| Indústria / qualidade | 8 — Alerta precoce (+3) | "Alerta de não conformidade 3 lotes antes da inspeção final, com custo evitado estimado." |
+| Hospital / saúde | 9 — Previsão de alta (+4) | "Painel da manhã que prevê altas e libera leito antes da demanda do PS." |
+| Laboratório / metrologia | 10 — Calculadora de incerteza (+5) | "Orçamento GUM, Monte Carlo e decisão ILAC-G8 num clique, com risco do consumidor." |
 
-**Roteiro de 3 minutos (qualquer vaga):** (1) quem você é — físico,
+**Apresentação de 3 minutos (qualquer vaga):** (1) quem você é — físico,
 analista de dados, metrologia e docência; (2) o projeto da área, com
 pergunta, método e número principal; (3) o que você faria diferente com
 dado real da empresa; (4) os outros projetos em uma frase cada, como
 evidência de que você aprende domínio rápido; (5) feche com a
 organização: tudo reproduzível, documentado e testado no GitHub.
 
-**Regras de honestidade que valem para os cinco:** declarar o que é
+**Regras de honestidade que valem para os dez:** declarar o que é
 dado real e o que é simulado, nunca apresentar número simulado como
 real, e dizer a limitação principal antes que perguntem. É isso que
 separa portfólio de vitrine.

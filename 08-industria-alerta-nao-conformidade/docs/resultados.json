@@ -1,0 +1,180 @@
+{
+  "linha_simulada_declarada": {
+    "lotes": 180,
+    "pecas_por_lote": 400,
+    "avaliacao_alerta": {
+      "lotes": 180,
+      "lotes_nc_final": 24,
+      "alertas": 76,
+      "amarelos": 38,
+      "vermelhos": 38,
+      "tp": 24,
+      "fp": 52,
+      "fn": 0,
+      "tn": 104,
+      "precisao_mesmo_lote": 0.3158,
+      "precisao_horizonte_3_lotes": 0.8158,
+      "recall": 1.0,
+      "antecedencia_lotes_por_ciclo": [
+        3,
+        4,
+        3,
+        3,
+        4,
+        1,
+        3,
+        4,
+        2,
+        1,
+        4,
+        2,
+        4,
+        1,
+        9
+      ],
+      "antecedencia_mediana_lotes": 3.0,
+      "ciclos_com_nc": 15,
+      "ciclos_com_alerta_antes_da_nc": 15
+    },
+    "custo": {
+      "custo_sem_alerta_rs": 36020.4,
+      "custo_com_alerta_rs": 17563.52,
+      "custo_evitado_rs": 18456.88,
+      "reducao_pct": 51.2,
+      "episodios_de_alerta": 21,
+      "episodios_alarme_falso": 6,
+      "custo_com_alerta_conservador_por_lote_rs": 46891.94,
+      "custo_evitado_conservador_rs": -10871.54
+    },
+    "sensibilidade_limiar": [
+      {
+        "limiar_amarelo": 40,
+        "alertas": 100,
+        "precisao_mesmo_lote": 0.24,
+        "precisao_horizonte_3": 0.7,
+        "recall": 1.0,
+        "antecedencia_mediana": 4.0
+      },
+      {
+        "limiar_amarelo": 45,
+        "alertas": 92,
+        "precisao_mesmo_lote": 0.2609,
+        "precisao_horizonte_3": 0.7283,
+        "recall": 1.0,
+        "antecedencia_mediana": 4.0
+      },
+      {
+        "limiar_amarelo": 50,
+        "alertas": 76,
+        "precisao_mesmo_lote": 0.3158,
+        "precisao_horizonte_3": 0.8158,
+        "recall": 1.0,
+        "antecedencia_mediana": 3.0
+      },
+      {
+        "limiar_amarelo": 55,
+        "alertas": 65,
+        "precisao_mesmo_lote": 0.3692,
+        "precisao_horizonte_3": 0.8615,
+        "recall": 1.0,
+        "antecedencia_mediana": 2.0
+      },
+      {
+        "limiar_amarelo": 60,
+        "alertas": 53,
+        "precisao_mesmo_lote": 0.4528,
+        "precisao_horizonte_3": 0.8868,
+        "recall": 1.0,
+        "antecedencia_mediana": 1.0
+      },
+      {
+        "limiar_amarelo": 65,
+        "alertas": 44,
+        "precisao_mesmo_lote": 0.5227,
+        "precisao_horizonte_3": 0.8864,
+        "recall": 0.9583,
+        "antecedencia_mediana": 1.5
+      }
+    ]
+  },
+  "secom_real_uci": {
+    "n_total": 1567,
+    "n_treino": 1096,
+    "n_teste": 471,
+    "periodo": [
+      "2008-07-19 11:55:00",
+      "2008-10-17 06:07:00"
+    ],
+    "falhas_total": 104,
+    "taxa_falha_total": 0.0664,
+    "taxa_falha_treino": 0.0712,
+    "taxa_falha_teste": 0.0552,
+    "sensores_brutos": 590,
+    "sensores_uteis": 440,
+    "sensores_no_modelo": 5,
+    "lambda_l2": 10.0,
+    "balanceado": true,
+    "auc_validacao_rolling_origin": 0.5922,
+    "auc_folds_validacao": [
+      0.7048,
+      0.511,
+      0.5607
+    ],
+    "auc_teste": 0.6258,
+    "limiar_alerta": 0.4424,
+    "orcamento_alerta": 0.15,
+    "alertas_teste": 67,
+    "frac_alertada_teste": 0.1423,
+    "tp": 11,
+    "fp": 56,
+    "fn": 15,
+    "tn": 389,
+    "precisao_teste": 0.1642,
+    "recall_teste": 0.4231,
+    "lift_precisao": 2.97,
+    "top_sensores": [
+      {
+        "sensor": "s060",
+        "coeficiente": 0.699
+      },
+      {
+        "sensor": "s130",
+        "coeficiente": 0.59
+      },
+      {
+        "sensor": "s022",
+        "coeficiente": 0.401
+      },
+      {
+        "sensor": "s029",
+        "coeficiente": -0.194
+      },
+      {
+        "sensor": "s104",
+        "coeficiente": 0.071
+      }
+    ],
+    "captura_no_teste": {
+      "top_10pct_risco": {
+        "falhas_capturadas": 9,
+        "recall": 0.3462,
+        "precisao": 0.1875
+      },
+      "top_15pct_risco": {
+        "falhas_capturadas": 11,
+        "recall": 0.4231,
+        "precisao": 0.1549
+      },
+      "top_20pct_risco": {
+        "falhas_capturadas": 13,
+        "recall": 0.5,
+        "precisao": 0.1368
+      },
+      "top_30pct_risco": {
+        "falhas_capturadas": 13,
+        "recall": 0.5,
+        "precisao": 0.0915
+      }
+    }
+  }
+}
