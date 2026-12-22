@@ -146,6 +146,6 @@ sobre `carteira_scored`).
              glossario_e_erros.md, github_linkedin_entrevista.md
 ```
 
-Estudo: comece por `docs/glossario_e_erros.md` (glossário, erros comuns e
-roteiro) e use `docs/github_linkedin_entrevista.md` para publicar e treinar
-a apresentação.
+Documentação complementar: glossário e erros comuns em
+`docs/glossario_e_erros.md`; textos de apresentação em
+`docs/github_linkedin_entrevista.md`.

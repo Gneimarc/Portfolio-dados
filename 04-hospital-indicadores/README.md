@@ -14,7 +14,7 @@ ocupação passa de 85%?
 
 Por que misturar? A base real não traz leitos, datas, espera nem
 cancelamentos — e nenhum hospital publica censo diário aberto. Simular o
-censo com verdade conhecida é a forma honesta de estudar os indicadores
+censo com verdade conhecida é a forma honesta de validar os indicadores
 operacionais. Nenhum número simulado é apresentado como real.
 
 ## Indicadores — definição um a um
@@ -107,6 +107,5 @@ python3 src/analise_hospital.py               # gráficos + docs/resultados.json
 ```
 
 Dependências: pandas, numpy, matplotlib (ver `requirements.txt`).
-Estudo guiado em `docs/roteiro_estudo_exercicios.md`; glossário e erros
-comuns em `docs/glossario_e_erros.md`; textos prontos em
+Glossário e erros comuns em `docs/glossario_e_erros.md`; textos prontos em
 `docs/github_linkedin_entrevista.md`.

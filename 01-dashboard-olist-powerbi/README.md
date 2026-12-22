@@ -6,7 +6,7 @@
 públicos, ~100 mil pedidos de set/2016 a out/2018, licença CC BY-NC-SA 4.0
 (atribuição obrigatória, uso não comercial).
 
-> Este README é a documentação de estudo do projeto: cada decisão está
+> Este README é a documentação do projeto: cada decisão está
 > explicada, cada número é conferível e o passo a passo para reproduzir
 > está em `docs/roteiro_powerbi.md`.
 
@@ -162,6 +162,6 @@ Depois, importe `dados/processados/*.csv` no Power BI seguindo o roteiro.
                                   resultados das consultas
 ```
 
-**Próximo passo de estudo:** abrir o Power BI Desktop e seguir
+**Reprodução no Power BI:** abrir o Power BI Desktop e seguir
 `docs/roteiro_powerbi.md` até o checklist de medidas bater; depois montar
 as 3 páginas e salvar os prints em `imagens/`.

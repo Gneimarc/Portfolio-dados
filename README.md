@@ -8,7 +8,7 @@ Streamlit — e Power BI em desenvolvimento, que é o foco do Projeto 1.
 
 Cada projeto aqui é **reproduzível**: dados com fonte declarada, código que
 roda, decisões documentadas e números conferíveis. A ideia é que qualquer
-recrutador — e o próprio Glaube, estudando — consiga refazer cada passo.
+recrutador consiga refazer cada passo.
 
 ## Plano dos 5 projetos (áreas diferentes)
 
@@ -24,14 +24,6 @@ A ordem não é aleatória: o Projeto 1 fecha a lacuna mais pedida nas vagas
 (Power BI/BI); os Projetos 3 e 5 usam a experiência real de metrologia e
 qualidade; os Projetos 2 e 4 abrem as portas de bancos e hospitais, dois
 grandes empregadores de analistas de dados.
-
-## Como estudar cada projeto
-
-1. Leia o `README.md` do projeto inteiro antes de abrir qualquer ferramenta.
-2. Rode o código na ordem indicada e confira se os números batem.
-3. Refaça no Power BI (Projeto 1) seguindo o roteiro clique a clique.
-4. Tente responder as perguntas de negócio **antes** de ler as respostas.
-5. Anote dúvidas no glossário do projeto — ele cresce com o estudo.
 
 ## Organização das pastas
 

@@ -10,7 +10,7 @@
 ## Post de LinkedIn (rascunho)
 
 Construí um modelo de risco de crédito com a base pública German Credit
-(1.000 clientes) para estudar como um banco decide aprovar ou recusar.
+(1.000 clientes) para modelar como um banco decide aprovar ou recusar.
 
 O que aprendi na prática:
 • Acurácia engana: aprovar todo mundo acerta 70% e quebra o banco.

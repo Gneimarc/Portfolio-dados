@@ -153,7 +153,7 @@ Saídas: `imagens/01–05_*.png`, `docs/resultados.json` (todos os números).
 
 ## Limitações (diga antes que perguntem)
 
-- Dados simulados: valores de estudo, não de um laboratório real; as
+- Dados simulados: valores sintéticos, não de um laboratório real; as
   semi-amplitudes Tipo B são premissas plausíveis, não medições de banho.
 - Um único ponto de calibração (50 °C): laboratório real calibra vários
   pontos e o orçamento muda por ponto (uniformidade piora nos extremos).
@@ -161,7 +161,7 @@ Saídas: `imagens/01–05_*.png`, `docs/resultados.json` (todos os números).
   imersão podem covariar.
 - R&R com 5 peças parecidas: bom para % da tolerância, fraco para ndc.
 - Sem análise de CMC (capacidade de medição e calibração) declarada em
-  escopo acreditado — o próximo passo natural (ver roteiro de estudo).
+  escopo acreditado — o próximo passo natural.
 
 ## Estrutura
 
@@ -172,6 +172,6 @@ Saídas: `imagens/01–05_*.png`, `docs/resultados.json` (todos os números).
 ├── src/analise_metrologia.py  <- GUM, En, R&R, carta, Monte Carlo, gráficos
 ├── sql/01_gestao_calibracoes.sql
 ├── imagens/                   <- 5 gráficos gerados por código
-├── docs/                      <- resultados.json, glossário, roteiro, textos
+├── docs/                      <- resultados.json, glossário, textos
 └── tests/test_metrologia.py   <- 6 testes
 ```

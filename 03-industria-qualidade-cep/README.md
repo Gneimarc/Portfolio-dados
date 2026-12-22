@@ -19,7 +19,7 @@ da Qualidade e Auditoria, consultoria técnica na SIVS em 2025).
 Por que misturar? Bases públicas de defeitos existem (UCI), mas séries
 temporais de processo com subgrupos racionais quase nunca são públicas —
 fábrica não publica carta de controle. Simular com causa especial plantada
-é a forma honesta de estudar a detecção: sabemos a verdade e conferimos se
+é a forma honesta de validar a detecção: sabemos a verdade e conferimos se
 o método a encontra. Nenhum número simulado é apresentado como real.
 
 ## Resultados
@@ -127,5 +127,5 @@ Dependências: pandas, numpy, scipy, matplotlib.
 ├── sql/     01_monitoramento_qualidade.sql
 ├── imagens/ 01_pareto, 02_cartas, 03_capacidade, 04_gage_rr
 └── docs/    resultados.json, glossario_e_erros.md,
-             ishikawa_e_roteiro.md, github_linkedin_entrevista.md
+             ishikawa.md, github_linkedin_entrevista.md
 ```

@@ -57,16 +57,3 @@
    por safra — daí as consultas SQL de monitoramento.
 8. **Ignorar o custo de recusar bom cliente.** Modelo que recusa todo mundo
    tem inadimplência zero e receita zero. A matriz de custo equilibra os dois.
-
-## Roteiro de estudo (ordem sugerida)
-
-1. Rode `dados/baixar_dados.py` e `src/analise_credito.py`; confira os
-   números do README em `docs/resultados.json`.
-2. Refaça a EDA mudando uma variável por vez (poupança, finalidade, idade).
-3. Troque `class_weight` e veja precisão/recall se moverem em sentidos opostos.
-4. Varie a razão de custo (2:1, 5:1, 10:1) e observe o cutoff ótimo andar.
-5. Rode as consultas de `sql/01_monitoramento_carteira.sql` num PostgreSQL
-   local carregando `dados/carteira_scored.csv`.
-6. Exercício: exclua as variáveis sensíveis e meça quanto a AUC cai.
-7. Exercício: implemente WoE + regressão logística (scorecard clássico) e
-   compare com o one-hot atual.
