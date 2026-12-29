@@ -2,19 +2,37 @@
 
 Exemplos:
     # Fila padrão (alertas do período de teste já pontuados pelo pipeline)
-    python src/cli.py --capacidade 200
+    'python src/cli.py --capacidade 200'
 
     # Premissas de custo da sua operação + exportar a fila do dia
-    python src/cli.py --capacidade 150 --custo-revisao 20 --custo-friccao 80 \
-        --multiplicador 3 --exportar fila_do_dia.csv
+    'python src/cli.py --capacidade 150 --custo-revisao 20 --custo-friccao 80
+        --multiplicador 3 --exportar fila_do_dia.csv'
 
     # Alertas próprios (CSV com colunas valor,p_fraude e, opcional, tempo)
-    python src/cli.py --alertas meus_alertas.csv --capacidade 100
+    'python src/cli.py --alertas meus_alertas.csv --capacidade 100'
 
 A saída mostra: quantos alertas existem, como a ação sugerida reparte a fila,
 o que os N primeiros concentram de perda esperada e os 10 primeiros alertas
-com justificativa. Se o CSV tiver a coluna ``fraude`` (desfecho conhecido,
+com justificativa. Se o CSV tiver a coluna 'fraude' (desfecho conhecido,
 só para avaliação retrospectiva), mostra também a captura real vs. FIFO.
+
+Objetivo
+--------
+Responder, no terminal e sem interface gráfica, à pergunta operacional do
+turno: com a capacidade de revisão disponível e as premissas de custo da
+operação, o que revisar primeiro e o que fazer com cada alerta.
+
+Entradas
+--------
+CSV de alertas com colunas 'valor' e 'p_fraude' (opcionais: 'tempo' e
+'fraude'); por padrão, 'dados/alertas_priorizados.csv' gerado pelo pipeline.
+Capacidade e custos vêm dos argumentos, com os padrões declarados em
+'src/triagem.py'.
+
+Saídas
+------
+Resumo da fila e top 10 com justificativa no terminal; opcionalmente, a
+fila priorizada completa em CSV ('--exportar').
 """
 
 from __future__ import annotations
@@ -41,6 +59,12 @@ PADRAO = RAIZ / "dados" / "alertas_priorizados.csv"
 
 
 def main() -> None:
+    """Lê os argumentos, prioriza a fila e imprime o resumo do turno.
+
+    Falha cedo, com mensagem acionável, se o CSV não existe ou não traz as
+    colunas obrigatórias: erro de entrada não deve virar fila silenciosamente
+    errada.
+    """
     parser = argparse.ArgumentParser(description="Triagem e priorização de alertas de fraude")
     parser.add_argument("--alertas", default=str(PADRAO),
                         help="CSV de alertas com colunas valor,p_fraude[,tempo,fraude]")
@@ -64,14 +88,19 @@ def main() -> None:
               file=sys.stderr)
         sys.exit(1)
     alertas = pd.read_csv(caminho)
+    # Validação mínima do contrato de entrada antes de qualquer cálculo.
     faltando = {"valor", "p_fraude"} - set(alertas.columns)
     if faltando:
         print(f"CSV sem as colunas obrigatórias: {sorted(faltando)}", file=sys.stderr)
         sys.exit(1)
+    # Sem coluna de tempo, a ordem do arquivo faz o papel de ordem de
+    # chegada para a comparação com a fila cronológica (FIFO).
     if "tempo" not in alertas.columns:
         alertas["tempo"] = range(len(alertas))
 
     fila = priorizar(alertas, args.custo_revisao, args.custo_friccao, args.multiplicador)
+    # Capacidade maior que a fila é truncada: os percentuais de cobertura
+    # são calculados sobre o que de fato pode ser revisado.
     capacidade = min(args.capacidade, len(fila))
     topo = fila.head(capacidade)
 
@@ -100,6 +129,8 @@ def main() -> None:
         print(f"  #{int(alerta['posicao_fila']):>3} [{alerta['acao_sugerida']:>8}] "
               f"{alerta['justificativa']}")
 
+    # Exportação opcional da fila completa, para a operação consumir a ordem
+    # e as ações fora do terminal (planilha, sistema de casos).
     if args.exportar:
         fila.to_csv(args.exportar, index=False)
         print(f"\nFila priorizada salva em {args.exportar}")

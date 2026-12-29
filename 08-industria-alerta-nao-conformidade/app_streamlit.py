@@ -1,6 +1,6 @@
 """App Streamlit — painel de alerta precoce de não conformidade.
 
-Uso:  streamlit run app_streamlit.py
+Uso:  'streamlit run app_streamlit.py'
 
 Duas abas:
 1. Linha de usinagem (simulada declarada): escore por lote, semáforo, ação
@@ -8,6 +8,24 @@ Duas abas:
    gestor de qualidade testar o ponto de operação.
 2. SECOM real (UCI): modelo de sensores, curva de captura e orçamento de
    inspeção — quantas unidades segregar para capturar quantas falhas.
+
+Objetivo
+--------
+Dar à gestão de qualidade um painel interativo para testar o ponto de
+operação do alerta (limiares e premissas de custo) e o orçamento de
+inspeção do modelo de sensores, vendo o efeito na hora.
+
+Entradas
+--------
+'dados/linha_simulada.csv' e 'dados/secom.csv.gz', gerados antes pelos
+scripts de 'dados/'; limiares, custo de atraso e orçamento de inspeção
+definidos nos controles da tela.
+
+Saídas
+--------
+Indicadores de recall, precisão, antecedência e custo evitado; gráficos
+de deriva e escore; tabela de lotes alertados com ação recomendada;
+métricas e sensores de maior peso do modelo SECOM.
 """
 from __future__ import annotations
 
@@ -19,6 +37,8 @@ import pandas as pd
 import streamlit as st
 
 RAIZ = Path(__file__).resolve().parent
+# Núcleo importado de 'src/' por caminho relativo: a mesma regra de
+# pontuação da CLI e da análise, sem duplicar lógica na interface.
 sys.path.insert(0, str(RAIZ / "src"))
 import alerta as A  # noqa: E402
 from alerta import CUSTOS, avaliar_alertas, custo_evitado, pontuar_lotes, treinar_secom  # noqa: E402
@@ -39,9 +59,15 @@ with aba_linha:
     limiar_vermelho = col2.slider("Limiar vermelho", 55, 90, int(A.LIMIAR_VERMELHO))
     custo_atraso = col3.number_input("Custo de atraso por lote NC (R$)",
                                      value=int(CUSTOS.custo_atraso_lote_nc), step=100)
+    # Os limiares são globais do núcleo lidos por 'pontuar_lotes'; ajustá-los
+    # aqui é o mecanismo de testar o ponto de operação na tela.
     A.LIMIAR_AMARELO, A.LIMIAR_VERMELHO = float(limiar_amarelo), float(limiar_vermelho)
+    # Premissa alternativa via 'replace': o objeto padrão de custos,
+    # congelado, permanece intacto para as demais avaliações.
     custos = replace(CUSTOS, custo_atraso_lote_nc=float(custo_atraso))
 
+    # Repontuação a cada interação: mover limiar ou custo recalcula
+    # semáforo, avaliação e custo evitado imediatamente.
     linha = pd.read_csv(RAIZ / "dados/linha_simulada.csv")
     p = pontuar_lotes(linha, custos=custos)
     av, cu = avaliar_alertas(p), custo_evitado(p, custos)
@@ -71,6 +97,9 @@ with aba_secom:
             "semicondutores, 590 sensores, falha conhecida só no teste final (6,64%).")
     orcamento = st.slider("Orçamento de inspeção (% de unidades mais arriscadas a segregar)",
                           5, 40, 15) / 100
+    # O modelo é retreinado a cada mudança de orçamento para o limiar de
+    # alerta acompanhar o orçamento escolhido; a validação interna do
+    # núcleo garante que isso não olha o período de teste.
     secom = pd.read_csv(RAIZ / "dados/secom.csv.gz", parse_dates=["timestamp"])
     with st.spinner("Treinando (validação rolling-origin + teste cronológico)..."):
         _, met = treinar_secom(secom, orcamento_alerta=orcamento)

@@ -3,6 +3,15 @@
 Atende ao espírito da ISO/IEC 17025:2017 §7.8.6.2: identifica a que
 resultado a declaração se aplica, contra qual especificação e qual regra
 de decisão foi aplicada — com entradas rastreáveis (origem de cada fonte).
+
+Objetivo: transformar o caso calculado em documento de declaração de
+conformidade, em Markdown e em HTML autônomo, pronto para anexar ao
+certificado de calibração.
+Entradas: dicionário do caso (instrumento, unidade, orçamento, decisão e
+Monte Carlo, como montado em 'src/incerteza.py' ou 'app_streamlit.py'),
+regra de decisão escolhida e responsável pela declaração.
+Saídas: textos completos do relatório; este módulo não grava arquivos —
+quem chama decide onde salvar ou oferecer para download.
 """
 from __future__ import annotations
 
@@ -11,11 +20,20 @@ from datetime import date
 
 
 def _fmt(x, casas=4):
+    """Formata número com vírgula decimal, padrão dos documentos em pt-BR."""
     return f"{x:.{casas}f}".replace(".", ",")
 
 
 def relatorio_markdown(caso, regra_escolhida="nao_binaria",
                        responsavel="Glaube Neimar Carneiro"):
+    """Monta a declaração de conformidade em Markdown.
+
+    Estrutura fixa: identificação do resultado e da especificação, regra
+    aplicada e veredito, risco específico, tabela do orçamento com a origem
+    de cada fonte, validação Monte Carlo, comparação das três regras e
+    hipóteses. A comparação é mantida mesmo com uma regra escolhida porque
+    mostra ao cliente o efeito da escolha sobre o veredito.
+    """
     orc, dec, mc = caso["orcamento"], caso["decisao"], caso["monte_carlo"]
     u = caso["unidade"]
     vereditos = {
@@ -27,6 +45,8 @@ def relatorio_markdown(caso, regra_escolhida="nao_binaria",
                         "(ILAC-G8 §4.2.3)", dec.nao_binaria),
     }
     regra_nome, veredito = vereditos[regra_escolhida]
+    # Cabeçalho da declaração: resultado, especificação, regra e veredito
+    # logo no topo, como pede a ISO/IEC 17025 §7.8.6 para o relato.
     linhas = [
         "# Declaração de conformidade — incerteza e regra de decisão",
         "",
@@ -49,6 +69,8 @@ def relatorio_markdown(caso, regra_escolhida="nao_binaria",
         "| Fonte | Tipo | Distribuição | u | c | gl | Contribuição | Origem |",
         "|---|---|---|---|---|---|---|---|",
     ]
+    # Tabela do orçamento na ordem de contribuição (maior primeiro), com a
+    # origem de cada fonte para rastreabilidade em auditoria.
     for t in orc.tabela():
         gl = "∞" if t["gl"] is None else f"{t['gl']:.0f}"
         linhas.append(
@@ -75,15 +97,24 @@ def relatorio_markdown(caso, regra_escolhida="nao_binaria",
         "específico sob normalidade do erro verdadeiro. A regra deve ser "
         "acordada com o cliente antes da medição (ISO/IEC 17025 §7.1.3).",
     ]
+    # Alertas só entram quando existem, para não poluir declarações limpas.
     if dec.alertas:
         linhas += ["", "## Alertas", ""] + [f"- {a}" for a in dec.alertas]
     return "\n".join(linhas) + "\n"
 
 
 def relatorio_html(caso, **kw):
-    """HTML autônomo simples (sem dependências) a partir do Markdown."""
+    """HTML autônomo simples (sem dependências) a partir do Markdown.
+
+    Converte linha a linha (títulos, tabela, itens e parágrafos) com escape
+    de HTML em todo o conteúdo, para nomes de instrumento ou fontes com
+    caracteres especiais não quebrarem nem injetarem marcação no documento.
+    Aceita os mesmos argumentos de 'relatorio_markdown'.
+    """
     md = relatorio_markdown(caso, **kw)
     corpo = []
+    # Conversão deliberadamente mínima: o relatório é documento de registro,
+    # não página interativa; CSS embutido dispensa arquivos externos.
     for linha in md.splitlines():
         esc = html.escape(linha)
         if linha.startswith("# "):

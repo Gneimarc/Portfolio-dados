@@ -1,7 +1,23 @@
 """Roda a análise completa: linha simulada (CEP) + SECOM real (logística).
 
-Gera imagens/*.png, docs/resultados.json e dados/alertas_lotes.csv.
-Uso:  python3 src/analise.py
+Objetivo
+--------
+Executar as duas frentes do projeto e materializar números e gráficos de
+forma reproduzível com um único comando: a linha com especificação mede
+antecedência e custo evitado; a base real de sensores prova o sinal em
+dados de produção.
+
+Entradas
+--------
+'dados/linha_simulada.csv' (gerado por 'dados/gerar_linha_simulada.py') e
+'dados/secom.csv.gz' (gerado por 'dados/baixar_secom.py').
+
+Saídas
+--------
+'imagens/*.png' (quatro gráficos), 'docs/resultados.json' com todos os
+números citados e 'dados/alertas_lotes.csv' com os lotes pontuados.
+
+Uso:  'python3 src/analise.py'
 """
 from __future__ import annotations
 
@@ -15,6 +31,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+# Import do núcleo por caminho relativo ao arquivo: roda da raiz do
+# projeto sem instalação do pacote nem ajuste de PYTHONPATH.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from alerta import (ESP, LIMIAR_AMARELO, LIMIAR_VERMELHO, avaliar_alertas,
                     custo_evitado, pontuar_lotes, treinar_secom)
@@ -26,6 +44,12 @@ CORES = {"verde": "#2e9e6b", "amarelo": "#e6a817", "vermelho": "#d64541"}
 
 
 def grafico_linha(p: pd.DataFrame) -> None:
+    """Gráfico da deriva da média e do escore de risco por lote.
+
+    Painel superior: média em processo contra os limites de especificação,
+    com os lotes reprovados circulados. Inferior: escore e semáforo. A
+    leitura conjunta mostra o alerta subindo antes da reprovação.
+    """
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 6.4), sharex=True,
                                    gridspec_kw={"height_ratios": [1.15, 1]})
     ax1.axhline(ESP.lse, color="#d64541", ls="--", lw=1.2, label="LSE 25,06")
@@ -59,6 +83,11 @@ def grafico_linha(p: pd.DataFrame) -> None:
 
 
 def grafico_custo(custo: dict) -> None:
+    """Gráfico do custo da não conformidade com e sem alerta precoce.
+
+    Comparação contrafactual sob as premissas declaradas de custo; o
+    título carrega o custo evitado e a redução percentual.
+    """
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
     rotulos = ["Só inspeção final\n(como hoje)", "Com alerta precoce\n(intervenção por episódio)"]
     valores = [custo["custo_sem_alerta_rs"], custo["custo_com_alerta_rs"]]
@@ -76,6 +105,12 @@ def grafico_custo(custo: dict) -> None:
 
 
 def grafico_secom(met: dict) -> None:
+    """Gráfico de captura e de coeficientes do modelo de sensores (SECOM).
+
+    Esquerda: fração das falhas capturada ao segregar as unidades mais
+    arriscadas, contra a diagonal aleatória. Direita: coeficiente de cada
+    sensor selecionado, a leitura interpretável do modelo.
+    """
     p, y = met["_p_teste"], met["_y_teste"]
     ordem = np.argsort(-p)
     y_ord = y[ordem]
@@ -110,9 +145,16 @@ def grafico_secom(met: dict) -> None:
 
 
 def grafico_sensibilidade_limiar(df: pd.DataFrame) -> list[dict]:
-    """Como precisão/recall/antecedência mudam com o limiar amarelo."""
+    """Como precisão/recall/antecedência mudam com o limiar amarelo.
+
+    Varre limiares candidatos repontuando a linha a cada um e devolve a
+    tabela da varredura, além de gravar o gráfico. Serve para defender o
+    ponto de operação adotado com o custo de alertar mais cedo ou mais tarde.
+    """
     import alerta as A
     linhas = []
+    # A varredura altera o limiar global do módulo; o valor original é
+    # guardado e restaurado ao fim para não contaminar as etapas seguintes.
     original = A.LIMIAR_AMARELO
     for limiar in (40, 45, 50, 55, 60, 65):
         A.LIMIAR_AMARELO = float(limiar)
@@ -144,6 +186,11 @@ def grafico_sensibilidade_limiar(df: pd.DataFrame) -> list[dict]:
 
 
 def main() -> None:
+    """Executa as duas frentes e grava gráficos, alertas e resultados.
+
+    Sem argumentos: parâmetros são os padrões declarados do núcleo, para a
+    execução ser idêntica a cada rodada sobre os mesmos dados.
+    """
     (RAIZ / "imagens").mkdir(exist_ok=True)
     (RAIZ / "docs").mkdir(exist_ok=True)
 
@@ -151,6 +198,9 @@ def main() -> None:
     pontuado = pontuar_lotes(linha)
     avaliacao = avaliar_alertas(pontuado)
     custo = custo_evitado(pontuado)
+    # Colunas com '_' são a verdade plantada da simulação: ficam fora do
+    # arquivo de alertas para o produto não carregar informação que a
+    # ferramenta não teria em produção.
     pontuado.drop(columns=[c for c in pontuado.columns if c.startswith("_")]) \
         .to_csv(RAIZ / "dados/alertas_lotes.csv", index=False)
     grafico_linha(pontuado)
@@ -161,6 +211,8 @@ def main() -> None:
     _, met_secom = treinar_secom(secom)
     grafico_secom(met_secom)
 
+    # Fonte única dos números citados: linha simulada e SECOM no mesmo
+    # JSON, sem as chaves internas de avaliação (prefixo '_').
     resultados = {
         "linha_simulada_declarada": {
             "lotes": len(linha), "pecas_por_lote": 400,

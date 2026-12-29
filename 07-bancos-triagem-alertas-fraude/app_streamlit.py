@@ -1,15 +1,32 @@
 """App Streamlit — mesa de triagem de alertas de fraude.
 
 Uso:
-    pip install -r requirements.txt
-    python dados/baixar_dados.py && python src/analise.py   # gera a fila
-    streamlit run app_streamlit.py
+    'pip install -r requirements.txt'
+    'python dados/baixar_dados.py && python src/analise.py'   # gera a fila
+    'streamlit run app_streamlit.py'
 
 A tela reproduz a decisão do analista de prevenção: dada a capacidade de
 revisão do dia e as premissas de custo da operação, qual é a ordem da fila,
 o que bloquear/revisar/liberar e quanto da perda esperada fica coberto.
-Se o CSV trouxer o desfecho (coluna ``fraude``, avaliação retrospectiva),
+Se o CSV trouxer o desfecho (coluna 'fraude', avaliação retrospectiva),
 o app mostra também a captura real contra a fila cronológica (FIFO).
+
+Objetivo
+--------
+Dar à operação uma mesa de triagem interativa: ajustar capacidade e
+premissas de custo e ver, na hora, a ordem da fila, a repartição das ações
+e a cobertura da perda esperada.
+
+Entradas
+--------
+'dados/alertas_priorizados.csv' gerado pelo pipeline ou CSV de alertas
+enviado na barra lateral (colunas 'valor' e 'p_fraude'; opcionais 'tempo'
+e 'fraude'); capacidade e custos definidos nos controles da barra lateral.
+
+Saídas
+------
+Indicadores da fila, comparação retrospectiva quando há desfecho, tabela
+dos primeiros alertas com justificativa e download da fila completa.
 """
 
 from __future__ import annotations
@@ -20,6 +37,8 @@ import sys
 import pandas as pd
 import streamlit as st
 
+# Núcleo importado de 'src/' por caminho relativo: a mesma regra de
+# priorização da CLI e do pipeline, sem duplicar lógica na interface.
 sys.path.insert(0, str(pathlib.Path(__file__).parent / "src"))
 from triagem import (  # noqa: E402
     alertas_para_capturar,
@@ -55,6 +74,8 @@ else:
     )
     st.stop()
 
+# Sem coluna de tempo, a ordem do CSV faz o papel de ordem de chegada
+# para a comparação com a fila cronológica (FIFO).
 if "tempo" not in alertas.columns:
     alertas["tempo"] = range(len(alertas))
 
@@ -79,6 +100,9 @@ multiplicador = st.sidebar.slider(
          "mais de 5× somando investigação, reembolso e reputação.",
 )
 
+# Recálculo a cada interação: mudar capacidade ou premissa de custo
+# reordena a fila e redistribui as ações imediatamente, que é o ponto
+# da mesa de triagem (testar o ponto de operação antes de adotá-lo).
 fila = priorizar(alertas, custo_revisao, custo_friccao, multiplicador)
 topo = fila.head(capacidade)
 
@@ -99,6 +123,8 @@ colunas[3].metric(
 )
 
 # --- Avaliação retrospectiva (quando há desfecho) ---------------------------
+# Só aparece quando o CSV traz o desfecho conhecido; em operação real essa
+# coluna não existe no momento da decisão, então nada aqui alimenta a fila.
 if "fraude" in fila.columns:
     st.subheader("Captura real: fila priorizada × cronológica (FIFO)")
     linhas = []
@@ -146,6 +172,8 @@ st.dataframe(
     hide_index=True,
     use_container_width=True,
 )
+# Download da fila completa para a operação consumir fora da tela
+# (sistema de casos, planilha de acompanhamento do turno).
 st.download_button(
     "Baixar fila priorizada completa (CSV)",
     fila.to_csv(index=False).encode("utf-8"),

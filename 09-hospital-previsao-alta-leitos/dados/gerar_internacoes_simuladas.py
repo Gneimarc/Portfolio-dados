@@ -8,12 +8,25 @@ internado e cai com gravidade, comorbidades, exame/parecer pendente e fim
 de semana — exatamente as variáveis que o modelo enxerga de manhã.
 A hora da alta é tardia (média ~16h30) e piora com pendência: é a dor que
 o painel ataca. Semente fixa (42) => qualquer pessoa reproduz os números.
+
+Objetivo: gerar a base simulada declarada que alimenta modelo, painel e
+gráficos, com processo gerador conhecido e auditável — nenhum dado pessoal
+ou de paciente real é utilizado.
+Entradas: parâmetros de calibração definidos neste arquivo (leitos,
+permanência e ocupação-alvo, idade média e proporção de emergência por
+especialidade) e, opcionalmente, duração e data inicial da simulação.
+Saídas: ao importar, os DataFrames retornados por 'gerar'; ao executar
+'python3 dados/gerar_internacoes_simuladas.py' a partir da raiz, grava
+'dados/internacoes_simuladas.csv' e 'dados/manhas_simuladas.csv' e imprime
+contagens, permanência média por especialidade e hora média da alta.
 """
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
 
+# Semente fixa do gerador pseudoaleatório: reprodutibilidade integral da
+# base e, por consequência, de todos os números derivados dela.
 SEMENTE = 42
 # especialidade: (leitos, permanência média-alvo dias, ocupação-alvo)
 PARAMS = {
@@ -21,6 +34,8 @@ PARAMS = {
     "Cirurgia Geral": (45, 4.1, 0.77), "Ortopedia": (30, 3.5, 0.71),
     "Pediatria": (20, 3.1, 0.68), "UTI Adulto": (25, 6.3, 0.89),
 }
+# Perfil etário e origem das admissões por especialidade: entram tanto na
+# geração dos pacientes quanto nos efeitos médios da calibração do hazard.
 IDADE_MEDIA = {"Clínica Médica": 62, "Cardiologia": 66, "Cirurgia Geral": 52,
                "Ortopedia": 55, "Pediatria": 7, "UTI Adulto": 63}
 P_EMERGENCIA = {"Clínica Médica": .72, "Cardiologia": .68, "Cirurgia Geral": .45,
@@ -28,6 +43,8 @@ P_EMERGENCIA = {"Clínica Médica": .72, "Cardiologia": .68, "Cirurgia Geral": .
 
 
 def _sig(z):
+    """Sigmoide do risco diário: converte o escore linear em probabilidade
+    de alta naquela manhã (entre 0 e 1)."""
     return 1 / (1 + np.exp(-z))
 
 
@@ -35,6 +52,8 @@ def _intercepto_calibrado(permanencia_alvo: float, esp: str) -> float:
     """Bissecção: acha o intercepto do hazard que gera a permanência-alvo
     para um paciente típico (efeitos médios de pendência/fim de semana)."""
     def permanencia_media(a):
+        """Permanência esperada do paciente típico para um intercepto dado:
+        soma das probabilidades de ainda estar internado a cada dia."""
         sobrevivencia, esperado = 1.0, 0.0
         for dias in range(0, 40):
             # pendência média cai com o tempo; fim de semana = 2/7 dos dias
@@ -48,6 +67,8 @@ def _intercepto_calibrado(permanencia_alvo: float, esp: str) -> float:
             esperado += sobrevivencia
             sobrevivencia *= (1 - h)
         return esperado
+    # Bissecção: permanência é monótona decrescente no intercepto, logo 60
+    # iterações bastam para precisão muito além da necessária à calibração.
     lo, hi = -4.0, 2.0
     for _ in range(60):
         meio = (lo + hi) / 2
@@ -59,21 +80,36 @@ def _intercepto_calibrado(permanencia_alvo: float, esp: str) -> float:
 
 
 def gerar(dias: int = 730, inicio: str = "2024-01-01") -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Simula admissões e manhãs-paciente pelo período pedido.
+
+    Entradas: número de dias de admissões e data inicial. Saída: par
+    (internações, manhãs) — uma linha por internação com desfecho e hora de
+    alta, e uma linha por manhã internado com o estado conhecido às 7h.
+    As admissões diárias seguem Poisson com média derivada de leitos,
+    ocupação e permanência-alvo (lei de Little), modulada por dia da semana
+    e sazonalidade de inverno nas especialidades clínicas.
+    """
     rng = np.random.default_rng(SEMENTE)
     interceptos = {e: _intercepto_calibrado(p[1], e) for e, p in PARAMS.items()}
     datas = pd.date_range(inicio, periods=dias, freq="D")
     internacoes, manhas = [], []
     id_seq = 0
+    # Laço de calendário: para cada dia e especialidade, sorteia quantos
+    # pacientes entram e acompanha cada um manhã a manhã até a alta.
     for data in datas:
         dow = data.dayofweek
         fator_dow = [1.12, 1.08, 1.05, 1.0, 0.92, 0.72, 0.68][dow]
         inverno = 1.15 if data.month in (6, 7, 8) else 1.0
         for esp, (leitos, perm, ocup) in PARAMS.items():
+            # Taxa média de admissões que sustenta a ocupação-alvo dada a
+            # permanência média; fim de semana admite menos (eletivas).
             lam = leitos * ocup / perm * fator_dow
             if esp in ("Clínica Médica", "UTI Adulto"):
                 lam *= inverno
             for _ in range(rng.poisson(lam)):
                 id_seq += 1
+                # Perfil do paciente sorteado dentro de faixas plausíveis
+                # por especialidade (truncamento evita valores impossíveis).
                 idade = int(np.clip(rng.normal(IDADE_MEDIA[esp],
                                                4 if esp == "Pediatria" else 16),
                                     0, 14 if esp == "Pediatria" else 97))
@@ -124,6 +160,8 @@ def gerar(dias: int = 730, inicio: str = "2024-01-01") -> tuple[pd.DataFrame, pd
 
 
 if __name__ == "__main__":
+    # Execução direta regenera os CSVs consumidos pelo restante do projeto
+    # e imprime um resumo de conferência da calibração obtida.
     inter, man = gerar()
     inter.to_csv("dados/internacoes_simuladas.csv", index=False)
     man.to_csv("dados/manhas_simuladas.csv", index=False)

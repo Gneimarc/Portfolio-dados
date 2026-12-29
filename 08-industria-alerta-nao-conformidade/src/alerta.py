@@ -17,6 +17,28 @@ Duas frentes, uma só ideia — sinalizar o risco ANTES da inspeção final:
 
 Sem scikit-learn de propósito: a logística é implementada em NumPy
 (Newton/IRLS com regularização), o que mantém o projeto leve e auditável.
+
+Objetivo
+--------
+Fornecer o núcleo reutilizável do alerta precoce: regras de CEP com escore
+explicável para a linha com especificação, avaliação de precisão/recall/
+antecedência, contabilidade de custo evitado e modelo de sensores para o
+processo sem especificação pública. Nenhuma função aqui lê ou grava
+arquivos; quem orquestra entrada e saída são 'src/analise.py',
+'src/cli.py' e 'app_streamlit.py'.
+
+Entradas
+--------
+DataFrame de medições em processo por lote (média e desvio da amostra,
+temperatura, vibração, desgaste) ou DataFrame de sensores com 'timestamp'
+e 'fail' (SECOM); premissas de custo e especificação como objetos com
+padrão declarado.
+
+Saídas
+------
+Lotes pontuados com subescores, escore de risco, semáforo e ação
+recomendada; dicionários de avaliação e de custo; modelo logístico
+treinado com limiar de alerta e métricas no período futuro.
 """
 from __future__ import annotations
 
@@ -35,6 +57,12 @@ from scipy import stats
 # --------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Custos:
+    """Premissas de custo da operação, em R$ por lote ou por peça.
+
+    Congelada ('frozen') para a premissa usada numa avaliação não mudar no
+    meio do cálculo; cenários alternativos são criados com 'replace'.
+    São valores declarados de referência, a ajustar aos números da fábrica.
+    """
     pecas_por_lote: int = 400
     custo_refugo_peca: float = 46.0        # R$/peça: material + operações já feitas
     custo_retrabalho_peca: float = 35.0    # R$/peça: 15 min a R$ 140/h
@@ -50,7 +78,13 @@ CUSTOS = Custos()
 
 
 def custo_lote_nao_conforme(frac_defeituosa: float, custos: Custos = CUSTOS) -> float:
-    """Custo de descobrir a NC só na inspeção final (retrabalho+refugo+atraso)."""
+    """Custo de descobrir a NC só na inspeção final (retrabalho+refugo+atraso).
+
+    Entrada: fração defeituosa do lote. Saída: custo em R$ somando o destino
+    das peças defeituosas (parte retrabalha, parte refuga) e o custo fixo
+    de atraso do lote não conforme. É o custo tardio que o alerta precoce
+    tenta evitar.
+    """
     defeituosas = frac_defeituosa * custos.pecas_por_lote
     custo_pecas = defeituosas * (
         custos.frac_retrabalhavel * custos.custo_retrabalho_peca
@@ -64,6 +98,12 @@ def custo_lote_nao_conforme(frac_defeituosa: float, custos: Custos = CUSTOS) -> 
 # --------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Especificacao:
+    """Especificação de engenharia da característica monitorada.
+
+    Alvo, limites inferior/superior, sigma de curto prazo do processo e
+    tamanho da amostra em processo. Congelada pelo mesmo motivo de
+    'Custos': a régua da avaliação não muda durante o cálculo.
+    """
     alvo: float = 25.00
     lie: float = 24.94
     lse: float = 25.06
@@ -73,10 +113,17 @@ class Especificacao:
 
 ESP = Especificacao()
 
-# pesos dos subescores (somam 1,0) — proximidade do limite manda, deriva confirma
+# Pesos dos subescores (somam 1,0) — proximidade do limite manda, deriva
+# confirma: a margem é o sinal mais próximo da reprovação; EWMA e tendência
+# antecipam; sensores corroboram a causa física (desgaste/temperatura).
 PESOS = {"margem": 0.45, "ewma": 0.25, "tendencia": 0.15, "sensores": 0.15}
+# Limiares do semáforo sobre o escore 0-100: amarelo pede ajuste barato e
+# mais amostragem; vermelho pede segregação e inspeção total. O ponto de
+# operação é testado na análise de sensibilidade de 'src/analise.py'.
 LIMIAR_AMARELO, LIMIAR_VERMELHO = 50.0, 70.0
 
+# Ação recomendada por cor do semáforo: o escore só vira valor operacional
+# quando vem acompanhado da decisão que o turno deve tomar.
 ACOES = {
     "verde": "Seguir produzindo; manter amostragem em processo.",
     "amarelo": "Ajustar o processo agora (corrigir offset / verificar ferramenta) "
@@ -114,7 +161,7 @@ def _subescore_ewma(medias: pd.Series, esp: Especificacao = ESP, lam: float = 0.
 
 
 def _subescore_tendencia(medias: pd.Series, janela: int = 6) -> pd.Series:
-    """Tendência: inclinação da regressão das últimas `janela` médias.
+    """Tendência: inclinação da regressão das últimas 'janela' médias.
 
     Inclinação de 0,0035 mm/lote (desgaste típico) projetada por 5 lotes
     consome ~0,018 mm da margem. Escala: 0 -> 0; >= 0,006 mm/lote afastando
@@ -158,6 +205,8 @@ def pontuar_lotes(df: pd.DataFrame, esp: Especificacao = ESP,
     Não usa nenhuma coluna da inspeção final — é isso que torna o alerta
     "precoce": tudo aqui existe antes de o lote fechar.
     """
+    # Cópia com índice reiniciado: os subescores de série (EWMA, tendência)
+    # são posicionais e precisam alinhar linha a linha com a entrada.
     out = df.copy().reset_index(drop=True)
     out["sub_margem"] = [_subescore_margem(m, d, esp)
                          for m, d in zip(out["media_amostra_mm"], out["desvio_amostra_mm"])]
@@ -165,6 +214,8 @@ def pontuar_lotes(df: pd.DataFrame, esp: Especificacao = ESP,
     out["sub_tendencia"] = _subescore_tendencia(out["media_amostra_mm"])
     out["sub_sensores"] = _subescore_sensores(out)
     out["escore_risco"] = sum(PESOS[k] * out[f"sub_{k}"] for k in PESOS).round(1)
+    # Vermelho testado antes do amarelo: quem passa do limiar maior também
+    # passa do menor, e a ordem das condições define a cor mais severa.
     out["semaforo"] = np.select(
         [out["escore_risco"] >= LIMIAR_VERMELHO, out["escore_risco"] >= LIMIAR_AMARELO],
         ["vermelho", "amarelo"], default="verde")
@@ -187,12 +238,14 @@ def avaliar_alertas(pontuado: pd.DataFrame, horizonte: int = 3) -> dict:
 
     Duas precisões, porque alerta precoce é punido pela métrica ingênua:
     - mesmo lote: o lote alertado reprovou na inspeção final dele?
-    - horizonte de `horizonte` lotes: houve NC no lote alertado ou nos
-      próximos `horizonte`? Um alerta 4 lotes antes da reprovação é o
+    - horizonte de 'horizonte' lotes: houve NC no lote alertado ou nos
+      próximos 'horizonte'? Um alerta 4 lotes antes da reprovação é o
       produto funcionando, não um falso positivo.
     Antecedência: lotes entre o 1º alerta de cada ciclo de ferramenta e a
     1ª reprovação daquele ciclo.
     """
+    # Alerta é amarelo ou vermelho; verde é a ausência de alerta. As
+    # contagens tp/fp/fn/tn são a base de precisão e recall do mesmo lote.
     alerta = (pontuado["semaforo"] != "verde").to_numpy()
     nc = pontuado["lote_nao_conforme"].astype(bool).to_numpy()
     tp = int((alerta & nc).sum()); fp = int((alerta & ~nc).sum())
@@ -202,6 +255,8 @@ def avaliar_alertas(pontuado: pd.DataFrame, horizonte: int = 3) -> dict:
         nc[i:i + horizonte + 1].any() for i in range(len(nc))])
     tp_h = int((alerta & nc_no_horizonte).sum())
 
+    # Antecedência por ciclo de ferramenta: quantos lotes o alerta precede
+    # a primeira reprovação do ciclo — a medida direta de 'precoce'.
     antecedencias = []
     for _, grupo in pontuado.groupby("ciclo_ferramenta"):
         lotes_nc = grupo.loc[grupo["lote_nao_conforme"] == 1, "lote"]
@@ -230,7 +285,7 @@ def avaliar_alertas(pontuado: pd.DataFrame, horizonte: int = 3) -> dict:
 
 
 def custo_evitado(pontuado: pd.DataFrame, custos: Custos = CUSTOS) -> dict:
-    """Estimativa contrafactual de custo evitado (premissas em `Custos`).
+    """Estimativa contrafactual de custo evitado (premissas em 'Custos').
 
     Contabilidade por EPISÓDIO de alerta (sequência consecutiva de lotes
     alertados dentro do ciclo): a intervenção — ajuste ou troca de
@@ -245,6 +300,9 @@ def custo_evitado(pontuado: pd.DataFrame, custos: Custos = CUSTOS) -> dict:
     """
     nc = pontuado["lote_nao_conforme"].astype(bool).to_numpy()
     alerta = (pontuado["semaforo"] != "verde").to_numpy()
+    # Custo tardio de cada lote a partir da fração defeituosa real da
+    # inspeção final: é o contrafactual 'sem alerta' contra o qual o
+    # custo com intervenção é comparado.
     custo_nc = pontuado["frac_fora_espec_final"].map(
         lambda f: custo_lote_nao_conforme(f, custos)).to_numpy()
     sem_alerta = float(custo_nc[nc].sum())
@@ -313,6 +371,12 @@ def custo_evitado(pontuado: pd.DataFrame, custos: Custos = CUSTOS) -> dict:
 # --------------------------------------------------------------------------
 @dataclass
 class ModeloLogistico:
+    """Modelo logístico de sensores já treinado, pronto para pontuar.
+
+    Guarda sensores selecionados e os parâmetros de preparo calculados no
+    treino (mediana de imputação, média e desvio de padronização), para a
+    pontuação de dados novos repetir exatamente o mesmo preparo.
+    """
     sensores: list[str]
     mediana: np.ndarray
     media: np.ndarray
@@ -323,6 +387,12 @@ class ModeloLogistico:
     historico: dict = field(default_factory=dict)
 
     def probabilidade(self, df: pd.DataFrame) -> np.ndarray:
+        """Probabilidade de falha no teste final para cada unidade.
+
+        Aplica imputação pela mediana do treino, padronização do treino e
+        corte em ±5 desvios antes da logística: sensor ausente ou outlier
+        extremo não pode dominar o escore de uma unidade.
+        """
         X = df[self.sensores].to_numpy(dtype=float)
         X = np.where(np.isnan(X), self.mediana, X)
         X = np.clip((X - self.media) / self.desvio, -5, 5)  # winsoriza outliers
@@ -331,7 +401,11 @@ class ModeloLogistico:
 
 
 def _auc(y: np.ndarray, p: np.ndarray) -> float:
-    """AUC por Mann-Whitney (sem sklearn)."""
+    """AUC por Mann-Whitney (sem sklearn).
+
+    Mede só a ordenação do escore (probabilidade de uma unidade que falhou
+    pontuar acima de uma que passou), com rank médio nos empates.
+    """
     ordem = np.argsort(p)
     ranks = np.empty(len(p), dtype=float)
     ranks[ordem] = np.arange(1, len(p) + 1)
@@ -345,12 +419,17 @@ def _auc(y: np.ndarray, p: np.ndarray) -> float:
 def _ajustar_logistica(Z: np.ndarray, y: np.ndarray, lam: float,
                        balanceado: bool) -> np.ndarray:
     """Logística L2 via IRLS/Newton. Devolve [intercepto, coeficientes...]."""
+    # Balanceamento opcional: com falha rara, pesar as classes evita o
+    # modelo aprender apenas a classe majoritária; se compensa ou não é
+    # decidido na validação, não por preferência.
     pesos = (np.where(y == 1, len(y) / (2 * y.sum()),
                       len(y) / (2 * (len(y) - y.sum())))
              if balanceado else np.ones(len(y)))
     Xd = np.column_stack([np.ones(len(Z)), Z])
     beta = np.zeros(Xd.shape[1])
     penalidade = lam * np.eye(Xd.shape[1]); penalidade[0, 0] = 0.0
+    # IRLS/Newton do log-verossimilhança penalizado; o teto de iterações e
+    # a tolerância do passo são as travas de parada.
     for _ in range(100):
         p = 1.0 / (1.0 + np.exp(-Xd @ beta))
         W = pesos * p * (1 - p) + 1e-9
@@ -367,7 +446,7 @@ def _preparar(df_treino: pd.DataFrame, sensores: list[str], top_k: int):
     """Limpeza/seleção usando SÓ o treino: descarta sensor com >40% de
     ausência ou variância ~0, imputa mediana, padroniza, winsoriza em ±5σ
     (o SECOM tem outliers extremos que destroem a logística) e seleciona os
-    `top_k` sensores de maior efeito padronizado fail vs. pass."""
+    'top_k' sensores de maior efeito padronizado fail vs. pass."""
     X = df_treino[sensores].to_numpy(dtype=float)
     y = df_treino["fail"].to_numpy(dtype=float)
     with warnings.catch_warnings():
@@ -392,6 +471,11 @@ def _preparar(df_treino: pd.DataFrame, sensores: list[str], top_k: int):
 
 
 def _modelo_de(prep: dict, beta: np.ndarray) -> ModeloLogistico:
+    """Monta o modelo pontuável a partir do preparo e dos coeficientes.
+
+    Centraliza a montagem para validação e modelo final usarem exatamente
+    a mesma estrutura de pontuação.
+    """
     return ModeloLogistico(
         sensores=prep["sensores"], mediana=prep["mediana"], media=prep["media"],
         desvio=prep["desvio"], coeficientes=beta[1:], intercepto=float(beta[0]))
@@ -409,6 +493,8 @@ def treinar_secom(df: pd.DataFrame, frac_treino: float = 0.70,
     A fábrica define o orçamento (aqui: segregar/inspecionar as 15% de
     unidades mais arriscadas) e o modelo diz quais são.
     """
+    # Ordenação cronológica é pré-condição de tudo: treino é o passado,
+    # teste é o futuro, e embaralhar vazaria o futuro para o treino.
     df = df.sort_values("timestamp").reset_index(drop=True)
     corte = int(len(df) * frac_treino)
     treino, teste = df.iloc[:corte], df.iloc[corte:]
@@ -418,6 +504,9 @@ def treinar_secom(df: pd.DataFrame, frac_treino: float = 0.70,
     # 3 janelas expansivas (treina 40% -> valida 40-60%, 60% -> 60-80%,
     # 80% -> 80-100% do treino). Uma única janela de validação no SECOM é
     # refém da deriva temporal; a média das três é mais estável.
+    # Grade pequena e interpretável de hiperparâmetros: poucos sensores,
+    # regularização forte o bastante para coeficiente estável e a opção de
+    # balancear as classes. A escolha é pela AUC média da validação.
     melhor = None
     for top_k in (5, 10, 15, 30):
         for lam in (3.0, 10.0, 30.0, 100.0):
@@ -446,6 +535,8 @@ def treinar_secom(df: pd.DataFrame, frac_treino: float = 0.70,
     modelo = _modelo_de(prep, beta)
     modelo.limiar_alerta = limiar
 
+    # Avaliação única no futuro: o teste não participa de nenhuma escolha
+    # acima, então estas métricas estimam o desempenho em produção.
     p_teste = modelo.probabilidade(teste)
     yte = teste["fail"].to_numpy(dtype=int)
     alerta = p_teste >= modelo.limiar_alerta
@@ -477,6 +568,9 @@ def treinar_secom(df: pd.DataFrame, frac_treino: float = 0.70,
             {"sensor": s, "coeficiente": round(float(c), 3)}
             for s, c in sorted(zip(modelo.sensores, modelo.coeficientes),
                                key=lambda t: -abs(t[1]))[:10]],
+        # Captura por orçamento de inspeção: segregando as unidades mais
+        # arriscadas, quantas falhas do teste final são capturadas. É a
+        # leitura operacional do modelo, além da AUC.
         "captura_no_teste": {
             f"top_{int(f * 100)}pct_risco": {
                 "falhas_capturadas": int(yte[p_teste >= np.quantile(p_teste, 1 - f)].sum()),
@@ -487,5 +581,7 @@ def treinar_secom(df: pd.DataFrame, frac_treino: float = 0.70,
         "_p_teste": p_teste, "_y_teste": yte,
         "_timestamp_teste": teste["timestamp"].to_numpy(),
     }
+    # Chaves com '_' são vetores internos de avaliação (probabilidades e
+    # desfechos do teste) e ficam fora do histórico serializável do modelo.
     modelo.historico = {k: v for k, v in metricas.items() if not k.startswith("_")}
     return modelo, metricas

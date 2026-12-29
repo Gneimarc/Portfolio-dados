@@ -7,6 +7,17 @@ fontes supostas não correlacionadas (hipótese declarada no relatório).
 
 Referências: GUM JCGM 100:2008; Suplemento 1 (Monte Carlo) JCGM 101:2008;
 ILAC-G8:09/2019 (regras de decisão); ISO/IEC 17025:2017 §7.6 e §7.8.6.
+
+Objetivo: concentrar todo o cálculo metrológico do projeto — fontes de
+incerteza Tipos A e B, orçamento combinado com graus de liberdade efetivos,
+validação por Monte Carlo e decisão de conformidade com risco específico —
+sem nenhuma dependência de interface, para ser auditável isoladamente.
+Entradas: leituras repetidas e fontes declaradas pelo usuário (certificado,
+resolução, limites retangulares/triangulares), erro medido e MPE.
+Saídas: objetos 'Fonte', 'Orcamento' e 'Decisao', estatísticas de Monte
+Carlo e o caso completo do exemplo do paquímetro. Consumido por
+'app_streamlit.py', 'src/exemplo.py', 'src/relatorio.py' e
+'tests/test_incerteza.py'.
 """
 from __future__ import annotations
 
@@ -26,7 +37,10 @@ class Fonte:
 
     distribuicao: 'normal' (u já é incerteza-padrão), 'retangular' ou
     'triangular' (valor = semi-amplitude a). Para certificado, use o
-    construtor `Fonte.certificado`.
+    construtor 'Fonte.certificado'.
+
+    Cada fonte guarda a 'origem' da entrada para rastreabilidade: em
+    auditoria, o número sem procedência não sustenta o orçamento.
     """
     nome: str
     tipo: str                      # 'A' ou 'B'
@@ -68,12 +82,18 @@ class Fonte:
 
     @classmethod
     def retangular(cls, nome, semi_amplitude, c=1.0, origem=""):
+        """Tipo B retangular a partir de limites ±a: u = a/√3 (GUM §4.3.7).
+
+        Usada quando só se conhecem os limites do efeito (temperatura,
+        deriva, força de medição) e nenhum valor central é mais provável.
+        """
         return cls(nome, "B", semi_amplitude, "retangular", c, math.inf,
                    origem or f"limites ±{semi_amplitude}")
 
 
 def fonte_tipo_a(leituras, nome="Repetibilidade (Tipo A)"):
     """Tipo A: u = s/√n, gl = n−1 (GUM §4.2). Retorna (fonte, média, s)."""
+    # Conversão para vetor numérico: aceita lista ou array do chamador.
     x = np.asarray(leituras, dtype=float)
     if x.size < 2:
         raise ValueError("Tipo A exige ao menos 2 leituras repetidas")
@@ -88,6 +108,11 @@ def fonte_tipo_a(leituras, nome="Repetibilidade (Tipo A)"):
 # --------------------------------------------------------------------------
 @dataclass
 class Orcamento:
+    """Resultado do orçamento: uc, graus de liberdade efetivos, k e U.
+
+    Mantém a lista de fontes para a tabela de contribuições e para a
+    validação por Monte Carlo usarem exatamente as mesmas entradas.
+    """
     fontes: list
     uc: float
     gl_efetivos: float
@@ -96,6 +121,13 @@ class Orcamento:
     nivel: float = 0.95
 
     def tabela(self):
+        """Linhas do orçamento ordenadas da maior para a menor contribuição.
+
+        A contribuição percentual é sobre uc² (variância), que é como as
+        fontes se somam; ordenar em ordem decrescente expõe de imediato
+        onde reduzir incerteza rende mais. Graus de liberdade infinitos
+        viram 'None' para serialização limpa em JSON.
+        """
         linhas = [{
             "fonte": f.nome, "tipo": f.tipo, "distribuicao": f.distribuicao,
             "entrada": f.valor, "u": f.u, "c": f.c,
@@ -109,12 +141,21 @@ class Orcamento:
 
 def montar_orcamento(fontes, nivel=0.95) -> Orcamento:
     """uc = √(Σ(c_i u_i)²); gl_ef por Welch–Satterthwaite (GUM Anexo G);
-    k = t de Student bilateral no nível pedido; U = k·uc."""
+    k = t de Student bilateral no nível pedido; U = k·uc.
+
+    Entradas: lista de fontes e nível de abrangência (padrão 95%). Saída:
+    'Orcamento' completo. Fontes com graus de liberdade infinitos não
+    entram no denominador de Welch-Satterthwaite; se nenhuma fonte finita
+    contribui, k vem da normal — é o caso clássico k≈2 para 95%.
+    """
     if not fontes:
         raise ValueError("orçamento sem fontes")
     uc = math.sqrt(sum(f.contribuicao ** 2 for f in fontes))
     if uc == 0:
         raise ValueError("incerteza combinada nula — verifique as entradas")
+    # Welch-Satterthwaite: pondera cada fonte pela quarta potência da
+    # contribuição, de modo que a fonte dominante com poucos graus de
+    # liberdade puxa gl_ef para baixo e aumenta k, como deve ser.
     denominador = sum(f.contribuicao ** 4 / f.gl for f in fontes
                       if math.isfinite(f.gl) and f.gl > 0)
     gl_ef = uc ** 4 / denominador if denominador > 0 else math.inf
@@ -129,8 +170,16 @@ def montar_orcamento(fontes, nivel=0.95) -> Orcamento:
 # --------------------------------------------------------------------------
 def monte_carlo(fontes, erro_medio=0.0, n_sim=200_000, semente=42):
     """Propaga as distribuições de entrada e devolve média, desvio-padrão
-    e intervalo de abrangência de 95% (percentis 2,5/97,5)."""
+    e intervalo de abrangência de 95% (percentis 2,5/97,5).
+
+    Entradas: fontes, erro médio, número de simulações e semente (fixa por
+    padrão, para reprodutibilidade). Saída: resumo estatístico e o vetor de
+    amostras, para o histograma. Serve de validação independente do cálculo
+    analítico: desvio-padrão simulado deve reproduzir uc.
+    """
     rng = np.random.default_rng(semente)
+    # Cada fonte sorteia segundo sua distribuição declarada e soma com seu
+    # coeficiente de sensibilidade — o mesmo modelo aditivo do orçamento.
     amostras = np.full(n_sim, float(erro_medio))
     for f in fontes:
         if f.distribuicao == "normal":
@@ -157,6 +206,11 @@ def monte_carlo(fontes, erro_medio=0.0, n_sim=200_000, semente=42):
 # --------------------------------------------------------------------------
 @dataclass
 class Decisao:
+    """Vereditos das três regras da ILAC-G8, TUR, riscos e alertas.
+
+    Guardar os três vereditos lado a lado torna explícito quando a escolha
+    da regra muda a conclusão — informação central para o cliente.
+    """
     erro: float
     mpe: float
     U: float
@@ -183,6 +237,14 @@ def risco_especifico(erro, uc, mpe):
 
 
 def decidir(erro, mpe, orcamento: Orcamento) -> Decisao:
+    """Aplica as três regras de decisão da ILAC-G8:09/2019 §4.2.
+
+    Entradas: erro medido, MPE e orçamento (de onde vêm U e uc). Saída:
+    'Decisao' com vereditos, limite de aceitação com guarda (MPE-U), TUR,
+    risco específico do consumidor e alertas. A banda de guarda w=U desloca
+    o limite de aceitação para dentro da tolerância, reduzindo o risco de
+    aceitar item fora de especificação de até 50% para cerca de 2,5%.
+    """
     U, uc = orcamento.U, orcamento.uc
     a = abs(erro)
     simples = "APROVADO" if a <= mpe else "REPROVADO"
@@ -196,6 +258,8 @@ def decidir(erro, mpe, orcamento: Orcamento) -> Decisao:
     else:
         nao_binaria = "REPROVADO"
     risco = risco_especifico(erro, uc, mpe)
+    # Alertas operacionais: TUR baixo, guarda inviável e divergência entre
+    # regras são as três situações que exigem conversa antes do veredito.
     alertas = []
     tur = mpe / U
     if tur < 4:
@@ -219,6 +283,8 @@ def decidir(erro, mpe, orcamento: Orcamento) -> Decisao:
 # --------------------------------------------------------------------------
 # Exemplo completo (paquímetro digital no ponto de 100 mm)
 # --------------------------------------------------------------------------
+# Caso de referência do projeto: erros repetidos em mm no ponto de 100 mm,
+# com MPE de ±0,05 mm — valores declarados, usados por exemplo, app e testes.
 LEITURAS_EXEMPLO = [0.038, 0.041, 0.036, 0.040, 0.039,
                     0.037, 0.042, 0.038, 0.040, 0.039]  # erros em mm
 MPE_EXEMPLO = 0.05  # mm
@@ -226,8 +292,15 @@ MPE_EXEMPLO = 0.05  # mm
 
 def exemplo_paquimetro():
     """Fontes declaradas de um caso realista e propositalmente perto do
-    limite — é aí que a regra de decisão importa."""
+    limite — é aí que a regra de decisão importa.
+
+    Saída: dicionário com leituras, erro médio, fontes, orçamento, decisão,
+    resumo de Monte Carlo e amostras — o pacote que relatório, gráficos e
+    registro em banco consomem sem recalcular nada.
+    """
     tipo_a, erro_medio, s = fonte_tipo_a(LEITURAS_EXEMPLO)
+    # Orçamento típico de calibração dimensional: repetibilidade, padrão
+    # certificado, resolução e efeitos ambientais/operacionais retangulares.
     fontes = [
         tipo_a,
         Fonte.certificado("Bloco-padrão (certificado)", U=0.008, k=2, gl=50),

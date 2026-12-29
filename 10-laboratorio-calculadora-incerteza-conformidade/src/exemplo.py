@@ -1,7 +1,16 @@
 """Roda o exemplo completo: orçamento, decisão, Monte Carlo, gráficos,
 relatório (MD/HTML), JSON de resultados e registro em SQLite.
 
-Uso:  python -m src.exemplo        (a partir da raiz do projeto)
+Uso: 'python -m src.exemplo'        (a partir da raiz do projeto)
+
+Objetivo: executar o caso completo do paquímetro de ponta a ponta e gerar
+todos os artefatos do projeto — gráficos, relatório, resultados e registro
+auditável da decisão.
+Entradas: nenhuma externa; o caso declarado vem de 'exemplo_paquimetro' em
+'src/incerteza.py' e o esquema do banco de 'sql/01_registro_decisoes.sql'.
+Saídas: três gráficos em 'imagens/', 'docs/exemplo_relatorio.md',
+'docs/exemplo_relatorio.html', 'docs/resultados.json', uma linha nova em
+'dados/decisoes.db' e o resumo impresso no terminal.
 """
 from __future__ import annotations
 
@@ -17,10 +26,18 @@ import numpy as np
 from .incerteza import exemplo_paquimetro, risco_especifico
 from .relatorio import relatorio_html, relatorio_markdown
 
+# Raiz do projeto derivada deste arquivo: os artefatos caem no lugar certo
+# independentemente do diretório de onde o comando é executado.
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def graficos(caso):
+    """Gera os três gráficos do caso em 'imagens/' (PNG).
+
+    Entrada: dicionário do caso completo. Os gráficos contam a história na
+    ordem da análise: de onde vem a incerteza (contribuições), o que ela faz
+    com a decisão (zonas e risco) e a validação por Monte Carlo.
+    """
     orc, dec = caso["orcamento"], caso["decisao"]
     os.makedirs(os.path.join(BASE, "imagens"), exist_ok=True)
 
@@ -82,12 +99,19 @@ def graficos(caso):
 
 
 def registrar_sqlite(caso):
-    """Registro auditável da decisão (schema em sql/01_registro_decisoes.sql)."""
+    """Registro auditável da decisão (schema em 'sql/01_registro_decisoes.sql').
+
+    Grava entradas e veredito em 'dados/decisoes.db' para a decisão poder
+    ser reproduzida em auditoria. Só a parte de criação de tabela do arquivo
+    SQL é executada; as consultas de acompanhamento ficam para uso manual.
+    Saída: caminho do banco atualizado.
+    """
     dec, orc = caso["decisao"], caso["orcamento"]
     caminho = os.path.join(BASE, "dados", "decisoes.db")
     with open(os.path.join(BASE, "sql/01_registro_decisoes.sql"),
               encoding="utf-8") as fh:
         schema = fh.read().split("-- consultas")[0]
+    # Inserção parametrizada: valores nunca são interpolados no SQL.
     con = sqlite3.connect(caminho)
     con.executescript(schema)
     con.execute(
@@ -101,6 +125,11 @@ def registrar_sqlite(caso):
 
 
 def main():
+    """Roda o exemplo completo e grava gráficos, relatórios e resultados.
+
+    Sem argumentos. O JSON consolida os números citados fora do código; o
+    resumo impresso omite a tabela do orçamento para caber no terminal.
+    """
     caso = exemplo_paquimetro()
     orc, dec, mc = caso["orcamento"], caso["decisao"], caso["monte_carlo"]
     graficos(caso)
@@ -111,6 +140,8 @@ def main():
     with open(os.path.join(BASE, "docs/exemplo_relatorio.html"), "w",
               encoding="utf-8") as fh:
         fh.write(relatorio_html(caso))
+    # Números consolidados com arredondamento de apresentação; o cálculo
+    # interno mantém precisão total e o relatório usa os valores completos.
     resultados = {
         "instrumento": caso["instrumento"], "leituras_mm": caso["leituras"],
         "erro_medio_mm": round(caso["erro_medio"], 5),

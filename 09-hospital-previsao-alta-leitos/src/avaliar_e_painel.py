@@ -1,6 +1,15 @@
 """Pipeline completo: valida o método na base real, treina no hospital
 simulado, monta o painel de exemplo, simula a intervenção e gera gráficos
-+ docs/resultados.json. Rode:  python3 src/avaliar_e_painel.py
++ 'docs/resultados.json'. Rode: 'python3 src/avaliar_e_painel.py'
+
+Objetivo: reproduzir de ponta a ponta os números e gráficos do projeto —
+validação do método na base real, desempenho no hospital simulado, painel
+de exemplo, simulação da intervenção e consolidação dos resultados.
+Entradas: 'dados/internacoes_simuladas.csv' e 'dados/manhas_simuladas.csv'
+(gerados por 'dados/gerar_internacoes_simuladas.py') e o CSV da base real
+do projeto vizinho de indicadores hospitalares.
+Saídas: 'dados/painel_manha_exemplo.csv', 'dados/painel_resumo_exemplo.csv',
+os quatro gráficos em 'imagens/' e 'docs/resultados.json' (também impresso).
 """
 from __future__ import annotations
 
@@ -14,6 +23,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+# Import do núcleo vizinho sem exigir instalação do projeto como pacote:
+# o pipeline roda a partir de qualquer diretório de trabalho.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from previsao_alta import (ESPECIALIDADES, LogisticaIRLS, calibracao,  # noqa: E402
                            expandir_manhas, features_real, features_sim,
@@ -22,11 +33,19 @@ from previsao_alta import (ESPECIALIDADES, LogisticaIRLS, calibracao,  # noqa: E
 
 RAIZ = Path(__file__).resolve().parents[1]
 REAL_CSV = RAIZ.parent / "04-hospital-indicadores/dados/diabetes_internacoes.csv"
+# Semente fixa: a divisão treino/teste da base real é reproduzível e os
+# números publicados podem ser conferidos por terceiros.
 rng = np.random.default_rng(42)
 
 
 def avaliar_real() -> tuple[dict, pd.DataFrame, np.ndarray, np.ndarray]:
-    """Validação do método: base real UCI (Projeto 4), divisão por internação."""
+    """Validação do método: base real UCI (Projeto 4), divisão por internação.
+
+    A divisão é por internação (70/30), nunca por manhã: manhãs do mesmo
+    paciente nos dois lados vazariam informação e inflariam o desempenho.
+    Saída: métricas e coeficientes, tabela de calibração e os vetores
+    (real, previsto) do teste para os gráficos.
+    """
     d = preparar_real(str(REAL_CSV))
     ordem = rng.permutation(len(d))
     corte = int(0.7 * len(d))
@@ -53,7 +72,13 @@ def avaliar_real() -> tuple[dict, pd.DataFrame, np.ndarray, np.ndarray]:
 
 
 def treinar_simulado(manhas: pd.DataFrame):
-    """Treina no 1º ano simulado, avalia no 2º (divisão temporal, sem vazamento)."""
+    """Treina no 1º ano simulado, avalia no 2º (divisão temporal, sem vazamento).
+
+    A divisão temporal reproduz o uso real (treinar no passado, prever o
+    futuro) e expõe qualquer degradação do modelo ao longo do tempo.
+    Saída: modelo ajustado, métricas com coeficientes, manhãs de teste com
+    a probabilidade prevista e a tabela de calibração.
+    """
     manhas = manhas.copy()
     manhas["data"] = pd.to_datetime(manhas["data"])
     limite = manhas["data"].min() + pd.Timedelta(days=365)
@@ -64,6 +89,8 @@ def treinar_simulado(manhas: pd.DataFrame):
     p = modelo.predict_proba(Xte)
     y = teste["alta_hoje"].to_numpy(float)
     prev = prever_horizonte(modelo, teste, features_sim)
+    # Tempo restante real de cada manhã de teste, para o erro absoluto
+    # médio dos dias restantes esperados.
     restante_real = teste.groupby("id_internacao")["dias_ja"].transform("max") - teste["dias_ja"]
     res = {**metricas(y, p, corte=0.35),
            "mae_dias_restantes": round(float(np.mean(
@@ -81,6 +108,12 @@ def simular_intervencao(teste: pd.DataFrame, internacoes: pd.DataFrame) -> dict:
     antecipa a alta em 3h; sem pendência, preparo antecipado ganha 1h;
     higienização pré-agendada cai de ~90 para 45 min. Só contam altas
     reais daquele dia que o painel sinalizou (p>=0,35).
+
+    Entradas: manhãs de teste com probabilidade prevista e internações com
+    hora de alta e tempo de limpeza. Saída: indicadores diários do cenário
+    (leitos prontos até 12h/14h, horas-leito antecipadas, espera evitada)
+    com análise de sensibilidade da antecipação, mais as séries internas
+    de hora do leito pronto usadas no gráfico de distribuição.
     """
     altas = teste[teste["alta_hoje"] == 1].merge(
         internacoes[["id_internacao", "hora_alta", "limpeza_min"]],
@@ -96,6 +129,8 @@ def simular_intervencao(teste: pd.DataFrame, internacoes: pd.DataFrame) -> dict:
     # aproveitadas por quem aguarda no PS (premissa; sensibilidade 50–100%)
     admissoes_dia = len(internacoes) / internacoes["data_admissao"].nunique()
     sinalizados_total = int((teste["p_alta_hoje"] >= 0.35).sum())
+    # Sensibilidade: metade, base e 1,5x da antecipação premissada, para o
+    # leitor ver quanto da conclusão depende da premissa e não do modelo.
     sensibilidade = {}
     for rotulo, fator in [("antecipacao_metade", 0.5), ("antecipacao_base", 1.0),
                           ("antecipacao_1,5x", 1.5)]:
@@ -123,6 +158,12 @@ def simular_intervencao(teste: pd.DataFrame, internacoes: pd.DataFrame) -> dict:
 
 
 def graficos(cal_real, cal_sim, resumo_painel, interv, data_painel):
+    """Gera os quatro gráficos do projeto em 'imagens/' (PNG, fundo Agg).
+
+    Entradas: calibrações das bases real e simulada, resumo do painel de
+    exemplo, resultado da intervenção simulada e data do painel. Backend
+    'Agg' porque o pipeline roda sem interface gráfica (terminal/CI).
+    """
     plt.rcParams.update({"figure.dpi": 130, "axes.grid": True, "grid.alpha": .3})
     # 1 calibração
     fig, ax = plt.subplots(figsize=(6.5, 4.5))
@@ -161,6 +202,12 @@ def graficos(cal_real, cal_sim, resumo_painel, interv, data_painel):
 
 
 def main():
+    """Executa o pipeline completo e grava painel, gráficos e resultados.
+
+    Sem argumentos: caminhos são resolvidos a partir da raiz do projeto,
+    para o comando 'python3 src/avaliar_e_painel.py' funcionar de qualquer
+    diretório. Imprime o JSON de resultados ao final para conferência.
+    """
     inter = pd.read_csv(RAIZ / "dados/internacoes_simuladas.csv",
                         parse_dates=["data_admissao", "data_alta"])
     manhas = pd.read_csv(RAIZ / "dados/manhas_simuladas.csv", parse_dates=["data"])
@@ -184,7 +231,9 @@ def main():
     painel.to_csv(RAIZ / "dados/painel_manha_exemplo.csv", index=False)
     resumo.to_csv(RAIZ / "dados/painel_resumo_exemplo.csv", index=False)
 
-    # acerto agregado: altas esperadas vs reais por dia (ano de teste)
+    # Acerto agregado: altas esperadas vs. reais por dia (ano de teste).
+    # Para a gestão, o erro diário total importa tanto quanto a AUC por
+    # paciente: é ele que dimensiona leitos e equipes.
     por_dia = teste.groupby("data").agg(esperado=("p_alta_hoje", "sum"),
                                         real=("alta_hoje", "sum"))
     agregado = {"mae_altas_dia": round(float(np.abs(
@@ -194,6 +243,8 @@ def main():
                     por_dia["esperado"].corr(por_dia["real"])), 3)}
 
     graficos(cal_real, cal_sim, resumo, interv, data_painel)
+    # Consolidação única dos números do projeto: tudo o que é citado fora
+    # do código sai deste dicionário, evitando divergência entre artefatos.
     resultados = {
         "base_real_uci": real, "hospital_simulado": sim, "agregado_diario": agregado,
         "intervencao_simulada": {k: v for k, v in interv.items() if not k.startswith("_")},

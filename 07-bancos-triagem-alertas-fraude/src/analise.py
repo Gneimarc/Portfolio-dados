@@ -1,5 +1,11 @@
 """Pipeline completo: base real -> alertas -> fila priorizada -> resultados.
 
+Objetivo
+--------
+Executar o experimento de ponta a ponta e materializar todos os números e
+gráficos do projeto a partir da base pública, de forma reproduzível com um
+único comando.
+
 Desenho do experimento (pensado para imitar a operação, não um concurso de ML):
 
 1. **Divisão temporal**: os primeiros 70% do tempo treinam o modelo; os 30%
@@ -14,14 +20,18 @@ Desenho do experimento (pensado para imitar a operação, não um concurso de ML
    esperado e medimos o ganho contra fila cronológica (FIFO), só-probabilidade,
    só-valor e aleatória (valor esperado exato).
 
+Entradas:
+    'dados/brutos/creditcard.csv' ou 'dados/brutos/creditcard.arff',
+    baixados antes por 'dados/baixar_dados.py' (base pública ULB/Worldline).
+
 Saídas:
-    dados/alertas_priorizados.csv  fila do período de teste, já priorizada
-    docs/resultados.json           todos os números citados no README
-    imagens/*.png                  gráficos do README
+    'dados/alertas_priorizados.csv'  fila do período de teste, já priorizada
+    'docs/resultados.json'           todos os números citados no 'README.md'
+    'imagens/*.png'                  gráficos do 'README.md'
 
 Uso:
-    python dados/baixar_dados.py   # uma vez (~143 MB, fora do git)
-    python src/analise.py
+    'python dados/baixar_dados.py'   # uma vez (~143 MB, fora do git)
+    'python src/analise.py'
 """
 
 from __future__ import annotations
@@ -37,6 +47,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+# Import do núcleo por caminho relativo ao arquivo: o pipeline roda da raiz
+# do projeto sem exigir instalação do pacote nem ajuste de PYTHONPATH.
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from triagem import (  # noqa: E402
     RegressaoLogistica,
@@ -49,6 +61,8 @@ from triagem import (  # noqa: E402
     priorizar,
 )
 
+# Raiz do projeto derivada da posição deste arquivo, para os caminhos de
+# entrada e saída não dependerem do diretório de onde o comando é chamado.
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 RECALL_ALVO_ALERTAS = 0.90
 FRACAO_TREINO = 0.70
@@ -58,7 +72,12 @@ AZUL, VERDE, CINZA, VERMELHO = "#1f6f9f", "#1a9e7a", "#8a94a6", "#c0392b"
 
 
 def carregar_base() -> pd.DataFrame:
-    """Lê o ARFF do OpenML (ou um creditcard.csv do Kaggle, se presente)."""
+    """Lê a base bruta e devolve as transações ordenadas no tempo.
+
+    Aceita 'creditcard.csv' (Kaggle/Hugging Face) ou 'creditcard.arff'
+    (OpenML), o que estiver presente em 'dados/brutos/'. A ordenação por
+    'Time' é pré-condição da divisão temporal feita em 'main'.
+    """
     arff = RAIZ / "dados" / "brutos" / "creditcard.arff"
     csv = RAIZ / "dados" / "brutos" / "creditcard.csv"
     if csv.exists():
@@ -79,20 +98,30 @@ def carregar_base() -> pd.DataFrame:
         raise FileNotFoundError(
             "Base não encontrada. Rode antes: python dados/baixar_dados.py"
         )
-    # Normaliza nomes: OpenML usa 'Class' como '1'/'0' (texto); Kaggle, inteiro.
+    # Normaliza o rótulo: OpenML traz 'Class' como texto com aspas; Kaggle,
+    # como inteiro. Sem isso, soma e comparação do rótulo quebram em silêncio.
     base["Class"] = base["Class"].astype(str).str.strip("'").astype(int)
     return base.sort_values("Time").reset_index(drop=True)
 
 
 def preparar_variaveis(base: pd.DataFrame) -> pd.DataFrame:
-    """V1..V28 (PCA da fonte) + log do valor. Time fica fora do modelo:
-    é o relógio da fila, não um sinal de fraude generalizável."""
+    """Monta a matriz de variáveis: V1..V28 (PCA da fonte) + log do valor.
+
+    'Time' fica fora do modelo: é o relógio da fila, não um sinal de fraude
+    generalizável. O log comprime a cauda longa de 'Amount' para o valor
+    não dominar a regressão só pela escala.
+    """
     X = base[[f"V{i}" for i in range(1, 29)]].copy()
     X["log_valor"] = np.log1p(base["Amount"])
     return X
 
 
 def grafico_curva_captura(alertas: pd.DataFrame, caminho: pathlib.Path) -> None:
+    """Gráfico da curva de captura em valor e em casos, por estratégia.
+
+    A diagonal pontilhada é a referência aleatória (esperado exato): curva
+    acima dela captura fraude mais cedo que revisar ao acaso.
+    """
     fig, eixos = plt.subplots(1, 2, figsize=(11, 4.2), sharex=True)
     cores = {
         "priorizada (perda esperada)": (AZUL, "-"),
@@ -124,6 +153,11 @@ def grafico_curva_captura(alertas: pd.DataFrame, caminho: pathlib.Path) -> None:
 
 
 def grafico_falsos_positivos(comparacao: dict, caminho: pathlib.Path) -> None:
+    """Gráfico de falsos positivos revisados por capacidade de revisão.
+
+    Traduz a comparação de filas para a unidade que a operação sente:
+    tempo de analista gasto com alerta legítimo.
+    """
     capacidades = [50, 100, 200, 500]
     estrategias = ["priorizada (perda esperada)", "cronológica (FIFO)",
                    "aleatória (esperado)"]
@@ -151,6 +185,12 @@ def grafico_falsos_positivos(comparacao: dict, caminho: pathlib.Path) -> None:
 
 
 def grafico_acoes(fila: pd.DataFrame, caminho: pathlib.Path) -> None:
+    """Gráfico de alertas e de fraudes reais por ação sugerida.
+
+    O painel da direita usa o desfecho conhecido só para avaliação: mostra
+    se a regra de menor custo concentra a fraude em bloquear/revisar e
+    deixa liberar quase só com legítimos.
+    """
     ordem = ["bloquear", "revisar", "liberar"]
     cores = {"bloquear": VERMELHO, "revisar": AZUL, "liberar": VERDE}
     contagem = fila["acao_sugerida"].value_counts()
@@ -181,6 +221,11 @@ def grafico_acoes(fila: pd.DataFrame, caminho: pathlib.Path) -> None:
 
 
 def grafico_precisao_topo(alertas: pd.DataFrame, caminho: pathlib.Path) -> None:
+    """Gráfico da precisão@k do topo da fila, por estratégia.
+
+    A linha da taxa base é o piso de referência: precisão@k perto dela
+    significa topo de fila sem concentração de fraude.
+    """
     ks = np.arange(10, min(1001, len(alertas) + 1), 10)
     fig, eixo = plt.subplots(figsize=(8.5, 4.2))
     for nome, cor, estilo in [("priorizada (perda esperada)", AZUL, "-"),
@@ -204,10 +249,18 @@ def grafico_precisao_topo(alertas: pd.DataFrame, caminho: pathlib.Path) -> None:
 
 
 def main() -> None:
+    """Executa o pipeline e grava fila, resultados e gráficos.
+
+    Sem argumentos: parâmetros do experimento são as constantes do módulo
+    (fração de treino e recall alvo da geração de alertas), para a execução
+    ser idêntica a cada rodada sobre a mesma base.
+    """
     base = carregar_base()
     n, n_fraude = len(base), int(base["Class"].sum())
     print(f"Base: {n:,} transações, {n_fraude} fraudes ({n_fraude / n:.3%})")
 
+    # Divisão temporal: treina no passado, avalia no futuro. Divisão
+    # aleatória vazaria o futuro para o treino e inflaria as métricas.
     corte = int(FRACAO_TREINO * n)
     treino, teste = base.iloc[:corte], base.iloc[corte:]
     X_treino, X_teste = preparar_variaveis(treino), preparar_variaveis(teste)
@@ -215,7 +268,9 @@ def main() -> None:
     p_treino = modelo.predict_proba(X_treino)
     p_teste = modelo.predict_proba(X_teste)
 
-    # O antifraude existente: limiar sensível (recall 95% no treino).
+    # O antifraude existente: limiar sensível escolhido no treino para o
+    # recall alvo de geração de alertas (RECALL_ALVO_ALERTAS) e aplicado,
+    # sem reajuste, ao período de teste.
     limiar = limiar_para_recall(treino["Class"].to_numpy(), p_treino, RECALL_ALVO_ALERTAS)
     mascara_alerta = p_teste >= limiar
     alertas = pd.DataFrame(
@@ -242,6 +297,8 @@ def main() -> None:
         )
     fila["sinais_principais"] = top_sinais
 
+    # Comparação das estratégias de fila sobre os mesmos alertas: é a
+    # evidência do ganho de priorizar, isolada do desempenho do modelo.
     comparacao = comparar_estrategias(fila)
     acoes = fila["acao_sugerida"].value_counts().to_dict()
     fraudes_por_acao = fila.groupby("acao_sugerida")["fraude"].sum().to_dict()
@@ -322,6 +379,8 @@ def main() -> None:
         },
     }
 
+    # Gravação das saídas: fila priorizada (insumo da CLI e do app),
+    # resultados em JSON (fonte única dos números citados) e gráficos.
     (RAIZ / "dados").mkdir(exist_ok=True)
     (RAIZ / "docs").mkdir(exist_ok=True)
     (RAIZ / "imagens").mkdir(exist_ok=True)
@@ -338,6 +397,7 @@ def main() -> None:
     grafico_acoes(fila, RAIZ / "imagens" / "03_acoes_sugeridas.png")
     grafico_precisao_topo(fila, RAIZ / "imagens" / "04_precisao_topo.png")
 
+    # Resumo no terminal para conferência rápida da rodada, sem abrir o JSON.
     g = resultados["geracao_alertas"]
     print(f"AUC-ROC teste: {resultados['modelo']['auc_roc_teste']:.4f} | "
           f"AUC-PR: {resultados['modelo']['auc_pr_teste']:.4f}")

@@ -13,10 +13,24 @@ da mesma base, nesta ordem:
      https://www.openml.org/d/1597
 
 Uso:
-    python dados/baixar_dados.py
+    'python dados/baixar_dados.py'
 
-O arquivo bruto (~144 MB) fica em dados/brutos/ e está no .gitignore:
-não deve ser versionado. O pipeline (src/analise.py) lê CSV ou ARFF.
+O arquivo bruto (~144 MB) fica em 'dados/brutos/' e está no '.gitignore':
+não deve ser versionado. O pipeline ('src/analise.py') lê CSV ou ARFF.
+
+Objetivo
+--------
+Obter a base pública real de forma reproduzível e sem conta, com
+verificação de integridade mínima antes de o pipeline consumir o arquivo.
+
+Entradas
+--------
+Nenhuma: as URLs dos espelhos públicos estão declaradas em 'ESPELHOS'.
+
+Saídas
+------
+'dados/brutos/creditcard.csv' ou 'dados/brutos/creditcard.arff' e o
+caminho do arquivo obtido; erro claro se nenhum espelho responder.
 """
 
 from __future__ import annotations
@@ -25,6 +39,8 @@ import pathlib
 import sys
 import urllib.request
 
+# Espelhos da mesma base, em ordem de preferência: primeiro o CSV idêntico
+# ao do Kaggle; o ARFF do OpenML é a alternativa se o primeiro falhar.
 ESPELHOS = [
     (
         "https://huggingface.co/datasets/David-Egea/Creditcard-fraud-detection"
@@ -41,7 +57,15 @@ TAMANHO_ESPERADO_MIN = 100_000_000  # abaixo disso, download truncado
 
 
 def baixar() -> pathlib.Path:
+    """Baixa a base do primeiro espelho que responder íntegro.
+
+    Se um arquivo válido já existe em 'dados/brutos/', devolve o caminho
+    sem baixar de novo (execução idempotente). O download vai para arquivo
+    parcial e só é renomeado após passar na checagem de tamanho, para uma
+    interrupção no meio não deixar um arquivo truncado com nome final.
+    """
     BRUTOS.mkdir(parents=True, exist_ok=True)
+    # Reaproveita download anterior válido, de qualquer um dos espelhos.
     for _, nome in ESPELHOS:
         existente = BRUTOS / nome
         if existente.exists() and existente.stat().st_size >= TAMANHO_ESPERADO_MIN:
@@ -55,6 +79,8 @@ def baixar() -> pathlib.Path:
             print(f"Baixando {url} ...")
             urllib.request.urlretrieve(url, parcial)
             tamanho = parcial.stat().st_size
+            # Tamanho mínimo como checagem de integridade: página de erro ou
+            # download interrompido são ordens de grandeza menores que a base.
             if tamanho < TAMANHO_ESPERADO_MIN:
                 raise RuntimeError(f"download truncado ({tamanho / 1e6:.1f} MB)")
             parcial.rename(destino)
@@ -70,6 +96,7 @@ def baixar() -> pathlib.Path:
     )
 
 
+# Execução direta: baixa e reporta; importado como módulo, nada roda.
 if __name__ == "__main__":
     try:
         baixar()
