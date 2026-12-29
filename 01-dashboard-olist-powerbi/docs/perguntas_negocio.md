@@ -32,8 +32,7 @@ reduzir atraso vale mais que qualquer campanha de avaliação.
 
 ## 6. Quanto tempo leva a entrega?
 Mediana de 10,22 dias, média de 12,56 dias. A diferença mostra cauda longa:
-uma minoria espera muito mais que o típico. Em entrevista, explique por que
-a mediana descreve melhor a experiência do cliente aqui.
+uma minoria espera muito mais que o típico. a mediana descreve melhor a experiência do cliente aqui.
 
 ## 7. Como o cliente paga?
 Cartão de crédito em 75,48% dos pedidos (parcelamento médio de 3,55×),

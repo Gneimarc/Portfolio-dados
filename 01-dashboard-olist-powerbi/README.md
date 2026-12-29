@@ -6,16 +6,14 @@
 públicos, ~100 mil pedidos de set/2016 a out/2018, licença CC BY-NC-SA 4.0
 (atribuição obrigatória, uso não comercial).
 
-> Este README é a documentação do projeto: cada decisão está
-> explicada, cada número é conferível e o passo a passo para reproduzir
-> está em `docs/roteiro_powerbi.md`.
+> Documentação técnica do projeto: decisões, definições, números
+> conferíveis e reprodução a partir dos scripts e das medidas DAX.
 
 ## 1. Objetivo
 
 Construir, de ponta a ponta, o painel que um analista de BI entregaria para
 a gestão de um marketplace: quanto vende, o que vende, onde vende, como
 entrega e como o cliente avalia — com definições claras e números auditáveis.
-É também o projeto que fecha a lacuna de Power BI pedida nas vagas.
 
 ## 2. Principais resultados (dados reais)
 
@@ -104,8 +102,8 @@ pedidos sem nota e 775 pedidos sem itens — tratados nas definições acima.
 `dax/medidas.md` documenta 15 medidas uma a uma (receita, frete, pedidos,
 ticket médio, clientes únicos, itens, taxa de atraso, avaliação, tempos de
 entrega, cancelamento, crescimento mensal, YTD, % do total, frete % receita),
-com o porquê de cada função e um **checklist de valores esperados** para
-conferir o painel sem filtros antes de montar qualquer gráfico.
+com a justificativa de cada função e os **valores esperados** para
+conferir o painel sem filtros.
 
 ## 7. O painel (3 páginas)
 
@@ -119,8 +117,7 @@ por `dados/gerar_graficos.py`, estilo claro azul/verde):
 3. **Produto e vendedor** — participação por categoria, top 10 vendedores,
    preço médio × volume.
 
-Roteiro clique a clique para construir no Power BI Desktop:
-`docs/roteiro_powerbi.md`.
+As medidas DAX documentadas em `dax/medidas.md` alimentam as três páginas.
 
 ## 8. Como reproduzir
 
@@ -131,7 +128,9 @@ python3 dados/construir_modelo.py    # gera modelo estrela + resultados.json
 python3 dados/gerar_graficos.py      # gráficos do mockup
 sqlite3 dados/processados/olist_estrela.db < sql/02_consultas_negocio.sql
 ```
-Depois, importe `dados/processados/*.csv` no Power BI seguindo o roteiro.
+Depois, importe `dados/processados/*.csv` no Power BI, crie os
+relacionamentos 1:N descritos na seção 4 e cadastre as medidas de
+`dax/medidas.md`.
 
 ## 9. Limitações honestas
 
@@ -157,11 +156,11 @@ Depois, importe `dados/processados/*.csv` no Power BI seguindo o roteiro.
 ├── sql/                       <- DDL + 12 consultas de negócio testadas
 ├── dax/medidas.md             <- 15 medidas DAX explicadas
 ├── imagens/                   <- 5 gráficos do mockup
-└── docs/                      <- roteiro Power BI, perguntas de negócio,
-                                  glossário/erros, textos GitHub/LinkedIn/entrevista,
-                                  resultados das consultas
+└── docs/                      <- perguntas de negócio e resultados
+                                  das consultas
 ```
 
-**Reprodução no Power BI:** abrir o Power BI Desktop e seguir
-`docs/roteiro_powerbi.md` até o checklist de medidas bater; depois montar
-as 3 páginas e salvar os prints em `imagens/`.
+**Reprodução no Power BI:** importar os CSVs de `dados/processados/`,
+criar os relacionamentos da seção 4, cadastrar as 15 medidas de
+`dax/medidas.md`, conferir os valores esperados sem filtros e montar
+as 3 páginas da seção 7.

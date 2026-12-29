@@ -271,7 +271,6 @@ REPOR_JA e o risco de ruptura, que exigiriam uma UDF de CDF Normal no banco.
 ├── sql/01_regras_estoque.sql   <- mesmas regras em SQL
 ├── tests/                     <- regras e equivalência SQL x Python (7 testes)
 ├── imagens/                   <- gráficos gerados por código
-└── docs/github_linkedin_entrevista.md
 ```
 
 ## 6) Limitações (o que isto não faz)

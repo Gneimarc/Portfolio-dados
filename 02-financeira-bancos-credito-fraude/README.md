@@ -118,7 +118,7 @@ Saídas: `imagens/*.png`, `docs/resultados.json`,
 SQL de monitoramento: `sql/01_monitoramento_carteira.sql` (PostgreSQL,
 sobre `carteira_scored`).
 
-## Limitações (dizer em entrevista, não esconder)
+## Limitações
 
 - Base antiga, alemã e pequena (1.000 linhas): serve para método, não para
   calibrar política de um banco brasileiro atual.
@@ -142,10 +142,5 @@ sobre `carteira_scored`).
 ├── src/     analise_credito.py (pipeline completo, comentado)
 ├── sql/     01_monitoramento_carteira.sql
 ├── imagens/ EDA, ROC/PR/custo, matriz de confusão, faixas
-└── docs/    resultados.json, arvore_regras.txt,
-             glossario_e_erros.md, github_linkedin_entrevista.md
+└── docs/    resultados.json, arvore_regras.txt
 ```
-
-Documentação complementar: glossário e erros comuns em
-`docs/glossario_e_erros.md`; textos de apresentação em
-`docs/github_linkedin_entrevista.md`.

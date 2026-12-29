@@ -4,7 +4,7 @@
 e, com ela, o instrumento está apto para uso? Este é o projeto do
 diferencial do Glaube: físico, pós em Metrologia e Qualidade, consultoria
 técnica em metrologia na SIVS (2025). É o tema em que ele pode falar com
-autoridade numa entrevista de laboratório, indústria ou qualidade.
+aplicação direta em laboratório, indústria e qualidade.
 
 ## Dados — simulados, declarados (leia antes dos números)
 
@@ -46,7 +46,7 @@ correlacionadas, `uc = √(Σ (cᵢ·uᵢ)²)`. `imagens/01_orcamento_contribuic
 | Repetibilidade (10 leituras, s=0,0377) | **A** | s | √10 | 0,0119 | 9 | 4,1% |
 | Resolução 0,01 °C (±0,005) | B retangular | 0,005 | √3 | 0,0029 | ∞ | 0,2% |
 
-Lições que o orçamento ensina (e que valem na entrevista):
+Leitura técnica do orçamento:
 
 - **Quem manda é o banho, não o padrão.** Uniformidade + estabilidade +
   imersão somam 75% da variância. Comprar um PRT melhor quase não muda U;
@@ -151,7 +151,7 @@ python3 tests/test_metrologia.py         # 6 testes
 
 Saídas: `imagens/01–05_*.png`, `docs/resultados.json` (todos os números).
 
-## Limitações (diga antes que perguntem)
+## Limitações
 
 - Dados simulados: valores sintéticos, não de um laboratório real; as
   semi-amplitudes Tipo B são premissas plausíveis, não medições de banho.

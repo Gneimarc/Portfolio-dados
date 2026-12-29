@@ -126,6 +126,5 @@ Dependências: pandas, numpy, scipy, matplotlib.
 ├── src/     analise_cep.py (comentado)
 ├── sql/     01_monitoramento_qualidade.sql
 ├── imagens/ 01_pareto, 02_cartas, 03_capacidade, 04_gage_rr
-└── docs/    resultados.json, glossario_e_erros.md,
-             ishikawa.md, github_linkedin_entrevista.md
+└── docs/    resultados.json, ishikawa.md
 ```

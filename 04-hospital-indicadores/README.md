@@ -58,7 +58,7 @@ treino 70.000 / teste 29.343. `imagens/02_modelo_roc_calibracao.png`
   (ligar para os de maior risco), nunca decidir conduta sozinho.
 - Maior efeito: **número de internações anteriores** (odds ratio 1,42 por
   desvio-padrão), depois idade (1,11), permanência e nº de diagnósticos
-  (1,08). Histórico pesa mais que idade — achado que vale a entrevista.
+  (1,08). Histórico pesa mais que idade.
 - Calibração por decil acompanha a diagonal: "20% de risco" significa
   aproximadamente 20% de reinternação observada no decil.
 
@@ -107,5 +107,3 @@ python3 src/analise_hospital.py               # gráficos + docs/resultados.json
 ```
 
 Dependências: pandas, numpy, matplotlib (ver `requirements.txt`).
-Glossário e erros comuns em `docs/glossario_e_erros.md`; textos prontos em
-`docs/github_linkedin_entrevista.md`.

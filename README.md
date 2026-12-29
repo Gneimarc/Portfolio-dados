@@ -58,32 +58,14 @@ portfolio/
     ├── dax/medidas.md         <- medidas DAX explicadas uma a uma
     ├── imagens/               <- gráficos do mockup
     ├── mockup_dashboard.html  <- prévia visual do painel
-    └── docs/                  <- roteiro Power BI, perguntas, glossário etc.
+    └── docs/                  <- perguntas de negócio e resultados
 ```
 
 
-## Como apresentar o portfólio completo
 
-Os 10 projetos estão prontos. A apresentação muda conforme a vaga: abra
-pela **solução** da área (dor → ferramenta → resultado) e use a análise
-correspondente como prova de profundidade técnica:
+## Como ler este portfólio
 
-| Vaga | Projeto de abertura | Frase de abertura |
-|---|---|---|
-| BI / e-commerce | 6 — Ruptura/estoque morto (+1) | "Construí uma ferramenta que aponta ruptura e estoque morto com ação e impacto em reais." |
-| Banco / financeira | 7 — Triagem de alertas (+2) | "Priorizei a fila antifraude por perda esperada: 80% do valor fraudado em 27 alertas." |
-| Indústria / qualidade | 8 — Alerta precoce (+3) | "Alerta de não conformidade 3 lotes antes da inspeção final, com custo evitado estimado." |
-| Hospital / saúde | 9 — Previsão de alta (+4) | "Painel da manhã que prevê altas e libera leito antes da demanda do PS." |
-| Laboratório / metrologia | 10 — Calculadora de incerteza (+5) | "Orçamento GUM, Monte Carlo e decisão ILAC-G8 num clique, com risco do consumidor." |
-
-**Apresentação de 3 minutos (qualquer vaga):** (1) quem você é — físico,
-analista de dados, metrologia e docência; (2) o projeto da área, com
-pergunta, método e número principal; (3) o que você faria diferente com
-dado real da empresa; (4) os outros projetos em uma frase cada, como
-evidência de que você aprende domínio rápido; (5) feche com a
-organização: tudo reproduzível, documentado e testado no GitHub.
-
-**Regras de honestidade que valem para os dez:** declarar o que é
-dado real e o que é simulado, nunca apresentar número simulado como
-real, e dizer a limitação principal antes que perguntem. É isso que
-separa portfólio de vitrine.
+Cada projeto traz problema, dados, método, resultados com números
+conferíveis, limitações declaradas e instruções de reprodução. Dados
+reais e dados simulados são identificados como tal em todos os projetos;
+nenhum número simulado é apresentado como medição real.
