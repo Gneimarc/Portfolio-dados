@@ -270,7 +270,7 @@ REPOR_JA e o risco de ruptura, que exigiriam uma UDF de CDF Normal no banco.
 │   └── gerar_graficos.py      <- imagens/01..04
 ├── sql/01_regras_estoque.sql   <- mesmas regras em SQL
 ├── tests/                     <- regras e equivalência SQL x Python (7 testes)
-├── imagens/                   <- gráficos gerados por código
+└── imagens/                   <- gráficos gerados por código
 ```
 
 ## 6) Limitações (o que isto não faz)
