@@ -290,14 +290,15 @@ def acao_recomendada(p_hoje: float, exame: int, parecer: int) -> str:
     """Regra operacional transparente: probabilidade alta + pendência = agir cedo.
 
     Traduz a probabilidade em ação de fluxo para a reunião das 7h: o limiar
-    de 0,25 separa quem merece ação hoje de quem apenas se acompanha, e a
+    de 0,35 marca alta provável (ação hoje) e o de 0,25 marca chance
+    relevante (revisar/reavaliar); abaixo de 0,25 apenas se acompanha, e a
     pendência acionável (exame ou parecer) tem prioridade sobre o preparo
     genérico de alta, porque é o gargalo removível ainda pela manhã.
     """
-    if p_hoje >= 0.25 and (exame or parecer):
+    if p_hoje >= 0.35 and (exame or parecer):
         pend = "exame" if exame else "parecer"
         return f"PRIORIZAR {pend} até 10h — alta provável travada por pendência"
-    if p_hoje >= 0.25:
+    if p_hoje >= 0.35:
         return "Preparar alta: documentos, transporte, avisar higienização"
     if p_hoje >= 0.25 and (exame or parecer):
         return "Revisar pendência hoje — pode virar alta amanhã"

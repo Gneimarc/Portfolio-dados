@@ -561,7 +561,7 @@ def main():
     # O aviso de dados simulados viaja dentro do próprio JSON para que
     # nenhum número seja reutilizado fora de contexto sem a declaração.
     resultados = {
-        "aviso": "Dados SIMULADOS (semente 42) — método real, valores de estudo.",
+        "aviso": "Dados SIMULADOS (semente 42) — método real, valores simulados declarados.",
         "orcamento_incerteza": orc,
         "en_e_aceitacao": aceitacao,
         "estudo_rr": rr,

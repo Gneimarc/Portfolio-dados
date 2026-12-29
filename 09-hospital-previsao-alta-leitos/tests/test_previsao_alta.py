@@ -70,6 +70,8 @@ def test_acao_recomendada():
     """Pendência com alta provável prioriza; probabilidade baixa não age."""
     assert "PRIORIZAR exame" in acao_recomendada(0.6, 1, 0)
     assert "Preparar alta" in acao_recomendada(0.6, 0, 0)
+    assert "Revisar pendência" in acao_recomendada(0.30, 1, 0)
+    assert "Reavaliar" in acao_recomendada(0.30, 0, 0)
     assert "Sem ação" in acao_recomendada(0.05, 1, 1)
 
 

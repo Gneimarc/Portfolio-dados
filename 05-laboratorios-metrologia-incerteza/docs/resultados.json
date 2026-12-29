@@ -1,5 +1,5 @@
 {
-  "aviso": "Dados SIMULADOS (semente 42) — método real, valores de estudo.",
+  "aviso": "Dados SIMULADOS (semente 42) — método real, valores simulados declarados.",
   "orcamento_incerteza": {
     "n_leituras": 10,
     "erro_medio_c": 0.168,
