@@ -91,9 +91,9 @@ venda, preço médio praticado, categoria e o desvio-padrão da demanda diária.
 
 **Simulado e declarado (semente 42, reproduzível):** a Olist não publica
 estoque, custo nem prazo de fornecedor do vendedor. Essas quatro colunas —
-`estoque_atual`, `estoque_em_transito`, `custo_unitario` (margem bruta
-sorteada entre 35% e 50%) e `lead_time_dias` (móveis: 14–28 dias) — são
-geradas por `dados/gerar_entrada.py` com um modelo simples e sem ajuste fino:
+'estoque_atual', 'estoque_em_transito', 'custo_unitario' (margem bruta
+sorteada entre 35% e 50%) e 'lead_time_dias' (móveis: 14–28 dias) — são
+geradas por 'dados/gerar_entrada.py' com um modelo simples e sem ajuste fino:
 cobertura-alvo lognormal (mediana 35 dias) para SKU ativo e sobra residual
 Poisson(4) para quem não vende há 180+ dias. **Nenhum número de estoque é
 apresentado como real.** Num cliente de verdade, essas colunas vêm da
@@ -107,7 +107,7 @@ morto, por exemplo), não uma auditoria daquele vendedor.
 
 ## 3) Como funciona
 
-Por SKU (`src/ferramenta.py`, comentado):
+Por SKU ('src/ferramenta.py', comentado):
 
 | Métrica | Fórmula | Para quê |
 |---|---|---|
@@ -131,7 +131,7 @@ Decisões de método que importam:
   cobertura — cobertura de quem vende 1 unidade por semestre é ruído, e
   repor cauda sem giro recente é exatamente como o estoque morto nasce.
   REPOR exige ainda ≥2 vendas em 90 dias.
-- **Aceleração vira flag, não média:** `tendencia_alta` marca quem vendeu
+- **Aceleração vira flag, não média:** 'tendencia_alta' marca quem vendeu
   nos últimos 30 dias a mais que o dobro do ritmo de 180 dias (2 SKUs na
   fotografia), sem contaminar a estimativa de demanda.
 
@@ -165,7 +165,7 @@ desonesto; por isso os totais são reportados por ação.
 
 ## 4) Resultados medidos na loja-modelo
 
-Fotografia de 31/08/2018 (`dados/resultados.json`, gerado pelo CLI):
+Fotografia de 31/08/2018 ('dados/resultados.json', gerado pelo CLI):
 
 | Indicador | Valor |
 |---|---|
@@ -200,7 +200,7 @@ para R$ 6.898,78/ano — quase metade do valor do estoque morto, todo ano.
 
 ### Validação em dados reais (holdout temporal)
 
-`src/validacao.py` testa as duas premissas que sustentam as regras, só com
+'src/validacao.py' testa as duas premissas que sustentam as regras, só com
 vendas reais da loja (corte em 02/06/2018, previsão dos 90 dias seguintes):
 
 1. **A estimativa de demanda prevê?** Média de 180 dias previu 319,0
@@ -238,14 +238,14 @@ streamlit run app_streamlit.py
 python -m pytest tests/ -q
 ```
 
-O **alerta simulado** é `relatorio_alertas.html`: HTML standalone, sem
+O **alerta simulado** é 'relatorio_alertas.html': HTML standalone, sem
 assets externos, com KPIs e o top 25 de ações — pronto para anexar num
 e-mail. Em produção, ele iria toda segunda de manhã (agendador + SMTP ou
 API de mensageria), idealmente só com o que mudou desde a semana anterior.
 
-O **SQL equivalente** está em `sql/01_regras_estoque.sql` (CTEs + CASE,
+O **SQL equivalente** está em 'sql/01_regras_estoque.sql' (CTEs + CASE,
 dialeto SQLite testado; porta para PostgreSQL/MySQL com ajustes mínimos).
-`tests/test_sql_equivalente.py` prova que SQL e Python classificam os 154
+'tests/test_sql_equivalente.py' prova que SQL e Python classificam os 154
 SKUs da mesma forma. A única parte que fica no Python é o impacto de
 REPOR_JA e o risco de ruptura, que exigiriam uma UDF de CDF Normal no banco.
 

@@ -15,10 +15,10 @@ recrutador consiga refazer cada passo.
 | # | Projeto | Área | Pergunta central | Ferramentas | Status |
 |---|---------|------|------------------|-------------|--------|
 | 1 | Dashboard de e-commerce Olist | BI / varejo digital | Como vender mais e entregar melhor? | SQL, modelo estrela, Power BI, DAX | ✅ Base pronta (esta pasta) |
-| 2 | Risco de crédito (German Credit/UCI) | Financeira / bancos | Quem tende a inadimplir, e quanto custa errar? | Python, logística, custo 5:1, SQL | ✅ Pronto (`02-financeira-bancos-credito-fraude/`) |
-| 3 | Controle estatístico de processo (CEP) | Indústria / qualidade | O processo está sob controle? Qual a capacidade (Cp/Cpk)? | Python, cartas de controle, estatística | ✅ Pronto (`03-industria-qualidade-cep/`) |
-| 4 | Indicadores hospitalares (UCI Diabetes + censo sintético) | Hospital / saúde | Onde estão os gargalos assistenciais e operacionais? | Python, logística, SQL, BI | ✅ Pronto (`04-hospital-indicadores/`) |
-| 5 | Incerteza de medição e calibração | Laboratórios / metrologia | Qual a incerteza do resultado e o instrumento está apto? | Python, GUM, Monte Carlo, R&R, SQL | ✅ Pronto (`05-laboratorios-metrologia-incerteza/`) |
+| 2 | Risco de crédito (German Credit/UCI) | Financeira / bancos | Quem tende a inadimplir, e quanto custa errar? | Python, logística, custo 5:1, SQL | ✅ Pronto ('02-financeira-bancos-credito-fraude/') |
+| 3 | Controle estatístico de processo (CEP) | Indústria / qualidade | O processo está sob controle? Qual a capacidade (Cp/Cpk)? | Python, cartas de controle, estatística | ✅ Pronto ('03-industria-qualidade-cep/') |
+| 4 | Indicadores hospitalares (UCI Diabetes + censo sintético) | Hospital / saúde | Onde estão os gargalos assistenciais e operacionais? | Python, logística, SQL, BI | ✅ Pronto ('04-hospital-indicadores/') |
+| 5 | Incerteza de medição e calibração | Laboratórios / metrologia | Qual a incerteza do resultado e o instrumento está apto? | Python, GUM, Monte Carlo, R&R, SQL | ✅ Pronto ('05-laboratorios-metrologia-incerteza/') |
 
 ## Soluções para dores reais (5 áreas)
 

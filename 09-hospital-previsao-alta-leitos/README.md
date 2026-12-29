@@ -52,15 +52,15 @@ hoje". Não é impressão — é medido no Brasil:
 
 Ferramenta em Python (CLI + app Streamlit + SQL) que, toda manhã:
 
-1. **Estima por paciente internado** `P(alta hoje)`, `P(alta até amanhã)` e
+1. **Estima por paciente internado** 'P(alta hoje)', 'P(alta até amanhã)' e
    os **dias restantes esperados** de permanência.
 2. **Monta o painel da manhã por especialidade:** ocupados às 7h, ocupação,
    altas esperadas hoje (soma das probabilidades), leitos liberando até
    amanhã, demanda esperada de admissões (média das últimas 8 semanas no
    mesmo dia da semana) e o **saldo esperado** (altas − demanda).
-3. **Recomenda ações com regra transparente:** `p ≥ 0,35` + exame/parecer
-   pendente → *priorizar até 10h*; `p ≥ 0,35` sem pendência → *preparar
-   alta, transporte e avisar higienização*; `0,25 ≤ p < 0,35` → revisar
+3. **Recomenda ações com regra transparente:** 'p ≥ 0,35' + exame/parecer
+   pendente → *priorizar até 10h*; 'p ≥ 0,35' sem pendência → *preparar
+   alta, transporte e avisar higienização*; '0,25 ≤ p < 0,35' → revisar
    pendência/reavaliar na visita. Probabilidade não é ordem de alta: a
    decisão continua clínica; o painel só ordena a fila do trabalho de fluxo.
 
@@ -69,7 +69,7 @@ Ferramenta em Python (CLI + app Streamlit + SQL) que, toda manhã:
 | Parte | Fonte | Natureza |
 |---|---|---|
 | Validação do método | **Diabetes 130-US Hospitals** (UCI), reaproveitada do Projeto 4: 99.343 internações elegíveis (excluídos óbitos/hospice), 130.106 manhãs-paciente no teste | **Real**, pública, sem dado pessoal |
-| Painel, ações e intervenção | Hospital simulado declarado (`dados/gerar_internacoes_simuladas.py`, semente 42): mesmos 220 leitos/6 especialidades do censo do Projeto 4, permanência calibrada por especialidade, 26.706 internações em 2 anos, hora média de alta 16h11 | **Simulado**, reproduzível |
+| Painel, ações e intervenção | Hospital simulado declarado ('dados/gerar_internacoes_simuladas.py', semente 42): mesmos 220 leitos/6 especialidades do censo do Projeto 4, permanência calibrada por especialidade, 26.706 internações em 2 anos, hora média de alta 16h11 | **Simulado**, reproduzível |
 
 Por que simular o hospital operacional? Nenhum hospital publica censo por
 paciente com pendências e hora de alta; sem isso não há painel demonstrável.
@@ -82,9 +82,9 @@ Nenhum número simulado é apresentado como real.
 **Modelo de risco discreto (hazard).** Cada internação vira uma linha por
 manhã internado; o alvo é "alta hoje". Uma regressão logística implementada
 à mão (IRLS com ridge leve, sem caixa-preta) estima
-`P(alta hoje | ainda internado de manhã)`. Repetindo o hazard para os dias
-seguintes: `P(alta até amanhã) = 1 − (1−h₀)(1−h₁)` e
-`E[dias restantes] = Σ P(ainda internado após h dias)`.
+'P(alta hoje | ainda internado de manhã)'. Repetindo o hazard para os dias
+seguintes: 'P(alta até amanhã) = 1 − (1−h₀)(1−h₁)' e
+'E[dias restantes] = Σ P(ainda internado após h dias)'.
 
 Variáveis (só o que se sabe de manhã — **sem vazamento**): faixa de dias já
 internado, idade, comorbidades, gravidade, exame pendente, parecer
@@ -124,7 +124,7 @@ Leitura honesta:
   altas/dia sobre média de 35,2. Para dimensionar leitos, a soma das
   probabilidades é útil mesmo quando o paciente individual é incerto.
 - Calibração por decil acompanha a diagonal nas duas bases
-  (`imagens/01_calibracao.png`): "40% de chance" significa ~40% de altas.
+  ('imagens/01_calibracao.png'): "40% de chance" significa ~40% de altas.
 
 ### Painel de exemplo (segunda-feira mais ocupada do último trimestre simulado)
 
@@ -142,13 +142,13 @@ Leitura honesta:
 
 É esse saldo — não a ocupação sozinha — que diz ao NIR onde apertar:
 Cardiologia e UTI fecham o dia no vermelho mesmo com altas acontecendo.
-Lista paciente a paciente em `dados/painel_manha_exemplo.csv`;
-gráficos em `imagens/02_painel_manha.png` e `04_saldo_especialidade.png`.
+Lista paciente a paciente em 'dados/painel_manha_exemplo.csv';
+gráficos em 'imagens/02_painel_manha.png' e '04_saldo_especialidade.png'.
 
 ### Intervenção simulada: o que o painel libera (premissas declaradas)
 
 Cenário sobre o ano de teste simulado. Premissas: o painel sinaliza
-`p ≥ 0,35` (25,3 pacientes/dia, dos quais 44,1% têm alta de fato);
+'p ≥ 0,35' (25,3 pacientes/dia, dos quais 44,1% têm alta de fato);
 pendência resolvida de manhã antecipa a alta em **3h** (sem pendência,
 preparo antecipado ganha 1h); higienização pré-agendada cai de ~90 para
 45 min. Só contam altas reais sinalizadas (11,1/dia = 31,6% das altas).
@@ -164,7 +164,7 @@ Sensibilidade: com metade da antecipação, 14,1 h-leito/dia e 1,62 leitos
 prontos até 14h; com 1,5×, 25,7 h/dia e 3,22 leitos. O custo também é
 visível: ~14 pacientes/dia são priorizados e não têm alta naquele dia
 (precisão 44%) — o exame deles não é desperdiçado, mas a fila do laboratório
-precisa absorver essa priorização. `imagens/03_leito_pronto.png` mostra a
+precisa absorver essa priorização. 'imagens/03_leito_pronto.png' mostra a
 distribuição da hora do leito pronto antes/depois.
 
 ## Limitações
@@ -188,11 +188,11 @@ distribuição da hora do leito pronto antes/depois.
 ## Como plugar num hospital real
 
 1. Exportar do prontuário/NIR as colunas do esquema em
-   `sql/01_painel_manha.sql` (internações + pendências da manhã).
-2. Treinar com 12 meses de manhãs-paciente (`expandir_manhas` +
-   `LogisticaIRLS`), validar nos 3 meses seguintes com divisão temporal.
+   'sql/01_painel_manha.sql' (internações + pendências da manhã).
+2. Treinar com 12 meses de manhãs-paciente ('expandir_manhas' +
+   'LogisticaIRLS'), validar nos 3 meses seguintes com divisão temporal.
 3. Rodar o painel às 7h (CLI agendada ou Streamlit na intranet), gravar
-   previsões em `previsoes_alta` e auditar calibração semanalmente.
+   previsões em 'previsoes_alta' e auditar calibração semanalmente.
 4. Medir o piloto: % de altas antes das 12h, tempo alta→leito pronto,
    boarding no PS — antes de atribuir qualquer ganho ao painel.
 
@@ -209,8 +209,8 @@ python3 tests/test_previsao_alta.py            # testes (5)
 ```
 
 A avaliação completa lê a base real de
-`../04-hospital-indicadores/dados/diabetes_internacoes.csv` (Projeto 4).
-Estrutura: `src/previsao_alta.py` (núcleo), `src/avaliar_e_painel.py`
-(pipeline), `src/cli.py`, `app_streamlit.py`, `sql/01_painel_manha.sql`
+'../04-hospital-indicadores/dados/diabetes_internacoes.csv' (Projeto 4).
+Estrutura: 'src/previsao_alta.py' (núcleo), 'src/avaliar_e_painel.py'
+(pipeline), 'src/cli.py', 'app_streamlit.py', 'sql/01_painel_manha.sql'
 (painel, demanda, auditoria de calibração, indicadores de fluxo),
-`dados/`, `imagens/`, `docs/resultados.json`, `tests/`.
+'dados/', 'imagens/', 'docs/resultados.json', 'tests/'.

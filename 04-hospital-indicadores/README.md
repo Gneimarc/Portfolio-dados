@@ -10,7 +10,7 @@ ocupação passa de 85%?
 | Parte | Fonte | Natureza |
 |---|---|---|
 | Permanência, reinternação, mortalidade, modelo de risco | **Diabetes 130-US Hospitals**, UCI — 101.766 internações de pacientes com diabetes, 130 hospitais dos EUA, 1999–2008 | **Real**, pública, sem dado pessoal |
-| Ocupação, giro, espera, cancelamentos | Script `dados/gerar_operacional_sintetico.py` (semente 42): hospital fictício de 220 leitos, 6 especialidades, 365 dias, gargalo de UTI no inverno plantado | **Simulado**, declarado |
+| Ocupação, giro, espera, cancelamentos | Script 'dados/gerar_operacional_sintetico.py' (semente 42): hospital fictício de 220 leitos, 6 especialidades, 365 dias, gargalo de UTI no inverno plantado | **Simulado**, declarado |
 
 Por que misturar? A base real não traz leitos, datas, espera nem
 cancelamentos — e nenhum hospital publica censo diário aberto. Simular o
@@ -34,7 +34,7 @@ denominador subestima a reinternação — erro clássico, ver glossário.
 
 ## Resultados assistenciais (real)
 
-`imagens/01_reinternacao_especialidade_idade.png`
+'imagens/01_reinternacao_especialidade_idade.png'
 
 - Por especialidade (n≥1.000): **Nefrologia 16,1%** (n=1.539) no topo;
   Cardiologia 8,0% (n=5.279) e Ortopedia reconstrutiva 7,5% embaixo.
@@ -50,7 +50,7 @@ denominador subestima a reinternação — erro clássico, ver glossário.
 ## Modelo de risco de reinternação (real, interpretável)
 
 Regressão logística implementada à mão (IRLS, sem caixa-preta), 9 variáveis,
-treino 70.000 / teste 29.343. `imagens/02_modelo_roc_calibracao.png`
+treino 70.000 / teste 29.343. 'imagens/02_modelo_roc_calibracao.png'
 
 - **AUC 0,633** — modesto e honesto; literatura dessa base fica nessa faixa.
 - No corte de maior F1 (risco ≥11,3%): sensibilidade 50,5%, especificidade
@@ -64,8 +64,8 @@ treino 70.000 / teste 29.343. `imagens/02_modelo_roc_calibracao.png`
 
 ## Resultados operacionais (sintético)
 
-`imagens/03_operacional_ocupacao_giro_espera_cancel.png` e
-`imagens/04_ocupacao_x_espera_cancelamento.png`
+'imagens/03_operacional_ocupacao_giro_espera_cancel.png' e
+'imagens/04_ocupacao_x_espera_cancelamento.png'
 
 - **UTI Adulto é o gargalo**: 89,4% de ocupação média, giro mais baixo
   (4,29/mês) e permanência implícita de 6,3 dias. Cardiologia vem atrás
@@ -84,7 +84,7 @@ treino 70.000 / teste 29.343. `imagens/02_modelo_roc_calibracao.png`
    postos (Mann-Whitney), calibração por decil, matriz de confusão no corte.
 4. Censo sintético com sazonalidade e memória (passeio suave), indicadores
    operacionais pelas fórmulas clássicas de gestão hospitalar.
-5. SQL de painel em `sql/`; especificação de dashboard em `docs/`
+5. SQL de painel em 'sql/'; especificação de dashboard em 'docs/'
    reaproveitando o modelo estrela do Projeto 1.
 
 ## Limitações
@@ -106,4 +106,4 @@ python3 dados/gerar_operacional_sintetico.py  # censo sintético declarado
 python3 src/analise_hospital.py               # gráficos + docs/resultados.json
 ```
 
-Dependências: pandas, numpy, matplotlib (ver `requirements.txt`).
+Dependências: pandas, numpy, matplotlib (ver 'requirements.txt').

@@ -4,9 +4,9 @@ Mesma lógica do dashboard Olist: modelo estrela, medidas nomeadas, páginas
 por pergunta — não por tabela.
 
 ## Modelo
-- `fato_internacao` (1 linha por alta): dias de permanência, óbito, reinternou_30d
-- `fato_censo_diario` (1 linha por dia x especialidade): paciente-dia, leitos, saídas, espera, cancelamentos
-- Dimensões: `dim_calendario`, `dim_especialidade`, `dim_faixa_etaria`
+- 'fato_internacao' (1 linha por alta): dias de permanência, óbito, reinternou_30d
+- 'fato_censo_diario' (1 linha por dia x especialidade): paciente-dia, leitos, saídas, espera, cancelamentos
+- Dimensões: 'dim_calendario', 'dim_especialidade', 'dim_faixa_etaria'
 - Medidas DAX equivalentes: Ocupação % = DIVIDE(SUM(paciente_dia), SUM(leitos));
   Giro = DIVIDE(SUM(saidas), MAX(leitos)); Reinternação 30d % =
   DIVIDE(COUNTROWS(FILTER(fato, reinternou_30d=1)), COUNTROWS(elegíveis))

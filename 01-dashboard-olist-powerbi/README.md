@@ -36,17 +36,17 @@ entrega e como o cliente avalia — com definições claras e números auditáve
 Leitura executiva: a operação cresceu mais de 7× entre jan/2017 e ago/2018,
 depende de aquisição (recompra quase zero: 1,03 pedido/cliente) e perde
 satisfação principalmente por atraso de entrega. Detalhes e as 10 perguntas
-de negócio respondidas: `docs/perguntas_negocio.md`.
+de negócio respondidas: 'docs/perguntas_negocio.md'.
 
 ## 3. Fonte e obtenção dos dados
 
 - Fonte original: Kaggle, "Brazilian E-Commerce Public Dataset by Olist".
 - Aqui os 8 CSVs foram baixados de um espelho público no Hugging Face por
-  `dados/baixar_olist.py`, com SHA-256 registrado na execução; os tamanhos
+  'dados/baixar_olist.py', com SHA-256 registrado na execução; os tamanhos
   conferem com os da fonte (ex.: orders 17.654.914 bytes, items 15.438.671).
-- Arquivos brutos em `dados/brutos/` (**não** versionar no GitHub: são
+- Arquivos brutos em 'dados/brutos/' (**não** versionar no GitHub: são
   grandes e têm licença própria; o script de download reproduz a base).
-- Se o download falhar algum dia, `dados/gerar_sintetico.py` gera uma base
+- Se o download falhar algum dia, 'dados/gerar_sintetico.py' gera uma base
   sintética pequena com o mesmo esquema só para testar o pipeline.
   **Nenhum número deste projeto vem da base sintética.**
 
@@ -75,31 +75,31 @@ diferentes e misturá-los é o erro clássico de BI:
 | dim_status | 1 status | 8 | tradução dos status |
 
 Relacionamentos 1:N dimensão → fato, direção única. DDL comentado em
-`sql/01_criar_modelo_estrela.sql`; construção em `dados/construir_modelo.py`,
-que exporta os CSVs prontos para o Power BI em `dados/processados/` e um
-SQLite (`olist_estrela.db`) para testar o SQL.
+'sql/01_criar_modelo_estrela.sql'; construção em 'dados/construir_modelo.py',
+que exporta os CSVs prontos para o Power BI em 'dados/processados/' e um
+SQLite ('olist_estrela.db') para testar o SQL.
 
 ### Definições que valem para o projeto inteiro
-- **Pedido válido:** status `delivered, shipped, invoiced, approved`.
+- **Pedido válido:** status 'delivered, shipped, invoiced, approved'.
 - **Receita:** soma do preço dos itens, **sem frete** (frete é medida à parte).
-- **Cliente único:** `customer_unique_id` (o `customer_id` muda por pedido).
-- **Atrasado:** entregue depois da data estimada (`dias_atraso > 0`).
+- **Cliente único:** 'customer_unique_id' (o 'customer_id' muda por pedido).
+- **Atrasado:** entregue depois da data estimada ('dias_atraso > 0').
 - **Pagamento principal:** tipo de maior valor no pedido; valor pago = soma.
 - **Nota:** avaliação mais recente quando há duplicidade para o pedido.
 
 ## 5. SQL
 
-`sql/02_consultas_negocio.sql` traz 12 consultas comentadas: KPIs, série
+'sql/02_consultas_negocio.sql' traz 12 consultas comentadas: KPIs, série
 mensal, top categorias, receita por UF com participação (window function),
 atraso, atraso × nota, mix de pagamento, clientes únicos, cancelamento por
 mês, top vendedores, frete % por UF e auditoria de qualidade (nulos/órfãos).
 Todas foram **executadas** sobre o SQLite gerado; resultados reais em
-`docs/resultados_consultas.md`. A auditoria encontrou, por exemplo, 768
+'docs/resultados_consultas.md'. A auditoria encontrou, por exemplo, 768
 pedidos sem nota e 775 pedidos sem itens — tratados nas definições acima.
 
 ## 6. DAX
 
-`dax/medidas.md` documenta 15 medidas uma a uma (receita, frete, pedidos,
+'dax/medidas.md' documenta 15 medidas uma a uma (receita, frete, pedidos,
 ticket médio, clientes únicos, itens, taxa de atraso, avaliação, tempos de
 entrega, cancelamento, crescimento mensal, YTD, % do total, frete % receita),
 com a justificativa de cada função e os **valores esperados** para
@@ -107,8 +107,8 @@ conferir o painel sem filtros.
 
 ## 7. O painel (3 páginas)
 
-Prévia visual em `mockup_dashboard.html` (gráficos gerados dos dados reais
-por `dados/gerar_graficos.py`, estilo claro azul/verde):
+Prévia visual em 'mockup_dashboard.html' (gráficos gerados dos dados reais
+por 'dados/gerar_graficos.py', estilo claro azul/verde):
 
 1. **Visão geral** — 6 cartões de KPI, receita mensal, top 10 categorias,
    segmentações de ano, UF e categoria.
@@ -117,7 +117,7 @@ por `dados/gerar_graficos.py`, estilo claro azul/verde):
 3. **Produto e vendedor** — participação por categoria, top 10 vendedores,
    preço médio × volume.
 
-As medidas DAX documentadas em `dax/medidas.md` alimentam as três páginas.
+As medidas DAX documentadas em 'dax/medidas.md' alimentam as três páginas.
 
 ## 8. Como reproduzir
 
@@ -128,9 +128,9 @@ python3 dados/construir_modelo.py    # gera modelo estrela + resultados.json
 python3 dados/gerar_graficos.py      # gráficos do mockup
 sqlite3 dados/processados/olist_estrela.db < sql/02_consultas_negocio.sql
 ```
-Depois, importe `dados/processados/*.csv` no Power BI, crie os
+Depois, importe 'dados/processados/*.csv' no Power BI, crie os
 relacionamentos 1:N descritos na seção 4 e cadastre as medidas de
-`dax/medidas.md`.
+'dax/medidas.md'.
 
 ## 9. Limitações honestas
 
@@ -160,7 +160,7 @@ relacionamentos 1:N descritos na seção 4 e cadastre as medidas de
                                   das consultas
 ```
 
-**Reprodução no Power BI:** importar os CSVs de `dados/processados/`,
+**Reprodução no Power BI:** importar os CSVs de 'dados/processados/',
 criar os relacionamentos da seção 4, cadastrar as 15 medidas de
-`dax/medidas.md`, conferir os valores esperados sem filtros e montar
+'dax/medidas.md', conferir os valores esperados sem filtros e montar
 as 3 páginas da seção 7.

@@ -10,7 +10,7 @@ aplicação direta em laboratório, indústria e qualidade.
 
 Não há base pública adequada de calibrações com orçamento de incerteza
 completo (certificados reais são documentos de clientes). Os dados são
-**simulados com verdade conhecida** por `dados/gerar_dados_simulados.py`
+**simulados com verdade conhecida** por 'dados/gerar_dados_simulados.py'
 (semente 42): termômetro digital fictício **T-042**, resolução 0,01 °C,
 erro máximo admissível (MPE) de **±0,50 °C**, calibrado a **50 °C** contra
 termômetro de referência (PRT) em banho termostático. Erro plantado:
@@ -32,9 +32,9 @@ menos de um quarto da tolerância (regra prática clássica: TUR ≥ 4).
 
 ## 1) Orçamento de incerteza (GUM) — fonte a fonte
 
-Modelo aditivo: `E = indicação − referência + correções`, logo todos os
+Modelo aditivo: 'E = indicação − referência + correções', logo todos os
 coeficientes de sensibilidade **cᵢ = 1** e, supondo fontes não
-correlacionadas, `uc = √(Σ (cᵢ·uᵢ)²)`. `imagens/01_orcamento_contribuicoes.png`
+correlacionadas, 'uc = √(Σ (cᵢ·uᵢ)²)'. 'imagens/01_orcamento_contribuicoes.png'
 
 | Fonte | Tipo | Entrada | Divisor | u (°C) | gl | Contribuição p/ uc² |
 |---|---|---|---|---|---|---|
@@ -67,7 +67,7 @@ Leitura técnica do orçamento:
 Regra de decisão com **banda de guarda = U** (espírito da ILAC-G8):
 aprova se |erro| + U ≤ MPE; reprova se |erro| − U > MPE; no meio,
 **condicional** (risco compartilhado — decisão documentada com o cliente).
-`imagens/02_aceitacao_mpe.png`
+'imagens/02_aceitacao_mpe.png'
 
 | Instrumento | Erro (°C) | U (°C) | En | Decisão |
 |---|---|---|---|---|
@@ -91,7 +91,7 @@ aprova se |erro| + U ≤ MPE; reprova se |erro| − U > MPE; no meio,
 ## 3) Repetibilidade e reprodutibilidade (R&R)
 
 Estudo cruzado: 3 operadores × 5 termômetros × 3 réplicas, erro a 50 °C,
-componentes de variância por ANOVA. `imagens/03_rr_componentes.png`
+componentes de variância por ANOVA. 'imagens/03_rr_componentes.png'
 
 - σ repetibilidade = 0,025 °C · σ operador = 0,018 °C · interação ≈ 0
 - **σ GRR = 0,031 °C → %GRR = 18,7% da tolerância** (6σ sobre a faixa de
@@ -106,7 +106,7 @@ componentes de variância por ANOVA. `imagens/03_rr_componentes.png`
 
 Padrão de verificação medido mensalmente por 24 meses; limites da linha
 de base (12 primeiros meses): centro 50,020 °C, LIC 49,942, LSC 50,098 °C.
-`imagens/04_carta_controle_deriva.png`
+'imagens/04_carta_controle_deriva.png'
 
 - **Deriva estimada: +0,0039 °C/mês (+0,046 °C/ano)**, p ≈ 7×10⁻⁷ —
   estatisticamente inegável e perto do plantado (0,004 °C/mês).
@@ -122,7 +122,7 @@ de base (12 primeiros meses): centro 50,020 °C, LIC 49,942, LSC 50,098 °C.
 ## 5) Monte Carlo (GUM Supplement 1) x analítico
 
 200 mil propagações das distribuições de entrada (normais e retangulares
-do orçamento). `imagens/05_monte_carlo.png`
+do orçamento). 'imagens/05_monte_carlo.png'
 
 - Desvio-padrão MC = **0,0584 °C** x uc analítico = 0,0585 °C.
 - Intervalo de 95% MC: [+0,054; +0,281] °C, semi-largura **0,113 °C** x
@@ -133,12 +133,12 @@ do orçamento). `imagens/05_monte_carlo.png`
 
 ## 6) SQL de gestão de calibrações
 
-`sql/01_gestao_calibracoes.sql` (PostgreSQL): schema de instrumentos,
+'sql/01_gestao_calibracoes.sql' (PostgreSQL): schema de instrumentos,
 calibrações e padrão de verificação; vencimentos em 60 dias; decisão de
 aceitação com banda de guarda e TUR; En ordenado para ação; histórico com
-variação do erro entre calibrações (`LAG`); deriva do padrão com
-`regr_slope`. A lógica das consultas de decisão e En é testada em
-`tests/test_metrologia.py` (SQLite, mesma aritmética).
+variação do erro entre calibrações ('LAG'); deriva do padrão com
+'regr_slope'. A lógica das consultas de decisão e En é testada em
+'tests/test_metrologia.py' (SQLite, mesma aritmética).
 
 ## Como reproduzir
 
@@ -149,7 +149,7 @@ python3 src/analise_metrologia.py        # orçamento, En, R&R, carta, MC, gráf
 python3 tests/test_metrologia.py         # 6 testes
 ```
 
-Saídas: `imagens/01–05_*.png`, `docs/resultados.json` (todos os números).
+Saídas: 'imagens/01–05_*.png', 'docs/resultados.json' (todos os números).
 
 ## Limitações
 

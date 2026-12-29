@@ -13,7 +13,7 @@ da Qualidade e Auditoria, consultoria técnica na SIVS em 2025).
 | Parte | Fonte | Natureza |
 |---|---|---|
 | Pareto de defeitos | **Steel Plates Faults**, UCI Machine Learning Repository — 1.941 chapas de aço, 7 tipos de defeito | **Real**, pública |
-| Cartas X-barra/R, Nelson, Cp/Cpk | Script `dados/gerar_processo_sintetico.py` (semente 42): usinagem de eixo Ø25,00 mm, espec. 24,90–25,10, 40 subgrupos de n=5, deslocamento de média de +0,03 mm plantado após o subgrupo 25 | **Simulado**, declarado |
+| Cartas X-barra/R, Nelson, Cp/Cpk | Script 'dados/gerar_processo_sintetico.py' (semente 42): usinagem de eixo Ø25,00 mm, espec. 24,90–25,10, 40 subgrupos de n=5, deslocamento de média de +0,03 mm plantado após o subgrupo 25 | **Simulado**, declarado |
 | Gage R&R | Mesmo script: 10 peças × 3 operadores × 3 repetições, variâncias plantadas conhecidas | **Simulado**, declarado |
 
 Por que misturar? Bases públicas de defeitos existem (UCI), mas séries
@@ -25,7 +25,7 @@ o método a encontra. Nenhum número simulado é apresentado como real.
 ## Resultados
 
 ### 1) Pareto de defeitos (real, n=1.941 chapas)
-`imagens/01_pareto_defeitos.png`
+'imagens/01_pareto_defeitos.png'
 
 | Defeito | Chapas | % | % acumulado |
 |---|---:|---:|---:|
@@ -44,7 +44,7 @@ causa. Protuberâncias + arranhões apontam para manuseio/contato mecânico
 na linha (hipótese a confirmar no chão de fábrica, ver Ishikawa em docs/).
 
 ### 2) Cartas X-barra e R (simulado)
-`imagens/02_cartas_xbarra_r.png` — limites da **Fase I** calculados só com
+'imagens/02_cartas_xbarra_r.png' — limites da **Fase I** calculados só com
 os 25 primeiros subgrupos (processo estável): linha central 24,9991 mm,
 LIC 24,9778, LSC 25,0204 (A2=0,577 para n=5); carta R: R-barra 0,0369 mm,
 LSC 0,0781 (D4=2,115). Sigma dentro do subgrupo = R-barra/d2 = 0,0159 mm.
@@ -63,7 +63,7 @@ Lição: a regra 5 avisa primeiro (subgrupo 27), a regra 1 confirma, a
 regra 2 consolida. Quem olha só "ponto fora do limite" detecta tarde.
 
 ### 4) Capacidade Cp/Cpk (simulado)
-`imagens/03_capacidade_cp_cpk.png`, especificação 24,90–25,10 mm.
+'imagens/03_capacidade_cp_cpk.png', especificação 24,90–25,10 mm.
 
 | Fase | Média | Cp | Cpk | ppm esperado |
 |---|---:|---:|---:|---:|
@@ -77,7 +77,7 @@ ainda passa no critério usual de 1,33 — capacidade boa não dispensa
 controle: sem a carta, o deslocamento continuaria crescendo.
 
 ### 5) Gage R&R — o sistema de medição (simulado)
-`imagens/04_gage_rr.png`, método ANOVA (10×3×3).
+'imagens/04_gage_rr.png', método ANOVA (10×3×3).
 
 - σ repetibilidade = 0,0103 mm; σ reprodutibilidade = 0,0094 mm;
   σ GRR = 0,0139 mm; σ peça a peça = 0,0299 mm.
@@ -97,7 +97,7 @@ equipe de qualidade — e que analista só de dashboard não costuma trazer.
 3. Regras de Nelson 1, 2, 3 e 5 sobre a carta X-barra.
 4. Cp/Cpk com sigma dentro do subgrupo (R-barra/d2), ppm pela normal.
 5. Gage R&R por ANOVA, componentes de variância, %GRR, %tolerância, ndc.
-6. SQL de monitoramento por turno/linha/produto em `sql/`.
+6. SQL de monitoramento por turno/linha/produto em 'sql/'.
 
 ## Limitações
 - Cartas/Cp/Cpk/GRR usam dados simulados com parâmetros plantados; servem

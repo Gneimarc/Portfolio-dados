@@ -51,8 +51,8 @@ Quem calibra vive duas dores ligadas:
 
 ## A solução
 
-Calculadora em **Python + Streamlit** (`app_streamlit.py`) sobre um núcleo
-testável (`src/incerteza.py`), sem lógica escondida na interface:
+Calculadora em **Python + Streamlit** ('app_streamlit.py') sobre um núcleo
+testável ('src/incerteza.py'), sem lógica escondida na interface:
 
 - **Entradas do técnico:** leituras repetidas (erros), fontes Tipo B
   (certificado do padrão U/k, resolução, temperatura, paralelismo, deriva,
@@ -72,14 +72,14 @@ testável (`src/incerteza.py`), sem lógica escondida na interface:
   P(|erro verdadeiro| > MPE | erro medido), sob modelo normal (espírito do
   JCGM 106) — o número que transforma "acho que passa" em risco declarado.
 - **Relatório pronto para anexar ao certificado** (Markdown e HTML,
-  `src/relatorio.py`): instrumento/ponto, resultado ± U com k, MPE, regra
+  'src/relatorio.py'): instrumento/ponto, resultado ± U com k, MPE, regra
   aplicada, veredito, risco, orçamento completo com origem de cada fonte
   e comparação das regras — o conteúdo que a ISO/IEC 17025 §7.8.6.2 pede.
-- **Registro auditável em SQL** (`sql/01_registro_decisoes.sql` + SQLite
+- **Registro auditável em SQL** ('sql/01_registro_decisoes.sql' + SQLite
   gerado pelo exemplo): cada decisão guarda erro, uc, U, k, MPE, TUR,
   regra, veredito e risco, com consultas de acompanhamento (zona
   condicional, TUR<4, risco por regra).
-- **Testes automatizados** (`tests/test_incerteza.py`, 21 testes) com
+- **Testes automatizados** ('tests/test_incerteza.py', 21 testes) com
   casos conhecidos: u=a/√3 e a/√6, combinação 3-4-5, k=t₉₇,₅%(9)=2,262
   com Tipo A dominante, fronteiras das três regras, risco de 50% no
   limite e de ~2,275% em MPE−2uc, Monte Carlo reprodutível e conferindo
@@ -91,8 +91,8 @@ Paquímetro digital 0–150 mm, ponto de 100 mm, MPE = ±0,050 mm. Dez
 leituras de erro (mm): 0,038; 0,041; 0,036; 0,040; 0,039; 0,037; 0,042;
 0,038; 0,040; 0,039 → **erro médio +0,0390 mm, s = 0,00183 mm**. É um caso
 propositalmente perto do limite — é aí que a regra de decisão importa.
-(`python -m src.exemplo` reproduz tudo; `docs/resultados.json` guarda os
-números e `docs/exemplo_relatorio.md` é o relatório gerado.)
+('python -m src.exemplo' reproduz tudo; 'docs/resultados.json' guarda os
+números e 'docs/exemplo_relatorio.md' é o relatório gerado.)
 
 | Fonte | Tipo | u (mm) | gl | Contribuição p/ uc² |
 |---|---|---|---|---|
@@ -106,10 +106,10 @@ números e `docs/exemplo_relatorio.md` é o relatório gerado.)
 
 - **uc = 0,00909 mm · gl efetivos ≈ 1.332 · k = 1,96 · U = 0,01784 mm**
   → resultado: **erro = +0,0390 mm ± 0,0178 mm (k=1,96, ~95%)**.
-  `imagens/01_orcamento_contribuicoes.png`
+  'imagens/01_orcamento_contribuicoes.png'
 - **Monte Carlo:** desvio-padrão 0,00909 mm (igual ao uc analítico),
   intervalo de 95% [0,0213; 0,0567] mm, semi-largura 0,01768 mm ≈ U.
-  `imagens/03_monte_carlo.png`
+  'imagens/03_monte_carlo.png'
 - **TUR = MPE/U = 2,80** (< 4: a incerteza consome mais de 1/4 da
   tolerância — alerta automático da ferramenta).
 - **Vereditos divergem** (limite de aceitação com guarda = 0,0322 mm):
@@ -117,7 +117,7 @@ números e `docs/exemplo_relatorio.md` é o relatório gerado.)
   **REPROVADO** · não-binária **APROVADO CONDICIONAL**.
 - **Risco específico do consumidor = 11,3%**: mesmo "aprovado" na
   aceitação simples, há ~1 chance em 9 de o erro verdadeiro estar fora do
-  MPE. `imagens/02_decisao_e_risco.png` mostra as zonas e a curva de risco
+  MPE. 'imagens/02_decisao_e_risco.png' mostra as zonas e a curva de risco
   (50% em erro=MPE; ~2,3% no limite de aceitação com guarda).
 
 Leitura para o laboratório: repetir leituras quase não ajuda (Tipo A =
@@ -136,10 +136,10 @@ python -m src.exemplo                 # exemplo: gráficos, relatório, JSON, SQ
 python -m unittest discover tests -v  # 21 testes (ou: python -m pytest tests/ -q)
 ```
 
-Estrutura: `src/incerteza.py` (núcleo GUM/Monte Carlo/decisão/risco) ·
-`src/relatorio.py` (Markdown/HTML) · `src/exemplo.py` (CLI) ·
-`app_streamlit.py` (interface) · `tests/` · `sql/` · `imagens/` ·
-`docs/` (relatório e resultados do exemplo) · `dados/decisoes.db`
+Estrutura: 'src/incerteza.py' (núcleo GUM/Monte Carlo/decisão/risco) ·
+'src/relatorio.py' (Markdown/HTML) · 'src/exemplo.py' (CLI) ·
+'app_streamlit.py' (interface) · 'tests/' · 'sql/' · 'imagens/' ·
+'docs/' (relatório e resultados do exemplo) · 'dados/decisoes.db'
 (gerado pelo exemplo).
 
 ## Limitações (declaradas)

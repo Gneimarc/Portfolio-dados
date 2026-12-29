@@ -11,7 +11,7 @@ espera na fila junto com o ruído.
 
 **Solução entregue:** uma camada de **triagem** entre o antifraude e o analista
 que (1) pontua cada alerta com P(fraude), (2) ordena a fila pela **perda
-esperada** `P(fraude) × valor`, (3) sugere **bloquear / revisar / liberar**
+esperada** 'P(fraude) × valor', (3) sugere **bloquear / revisar / liberar**
 pelo menor custo esperado, com justificativa auditável por alerta, e (4) mede
 o ganho contra a fila cronológica, a aleatória e ordenações alternativas.
 Ferramenta funcional em Python: pipeline reproduzível, CLI, app Streamlit e
@@ -111,9 +111,9 @@ maior valor da fila.
   transações de cartão de portadores europeus em setembro de 2013, 2 dias.
   Página canônica: <https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud>
   Download reproduzível sem conta Kaggle via espelhos públicos da mesma base
-  (Hugging Face e OpenML, dataset 1597), em `dados/baixar_dados.py`.
+  (Hugging Face e OpenML, dataset 1597), em 'dados/baixar_dados.py'.
 - **Conteúdo:** **284.807 transações, 492 fraudes (0,173%)**; variáveis
-  `Time`, `Amount`, `Class` e `V1`–`V28` (componentes PCA anonimizados na
+  'Time', 'Amount', 'Class' e 'V1'–'V28' (componentes PCA anonimizados na
   fonte, por confidencialidade). Valores monetários na unidade original da
   base. Nenhum dado sintético foi usado; os únicos números assumidos são as
   premissas de custo, declaradas na seção 5.
@@ -125,8 +125,8 @@ maior valor da fila.
 ## 4. Método
 
 1. **Modelo de P(fraude):** regressão logística implementada em NumPy
-   (IRLS/Newton com regularização L2), sobre `V1`–`V28` + `log(valor)`.
-   `Time` fica fora do modelo: é o relógio da fila, não sinal generalizável.
+   (IRLS/Newton com regularização L2), sobre 'V1'–'V28' + 'log(valor)'.
+   'Time' fica fora do modelo: é o relógio da fila, não sinal generalizável.
 2. **Geração de alertas (o antifraude existente):** limiar sensível sobre o
    score, escolhido no treino para capturar **90% das fraudes**. É assim que
    sistemas reais são calibrados — e é isso que inunda a fila. No período de
@@ -160,7 +160,7 @@ operação calibrar com os próprios custos; a sensibilidade é parte do produto
 
 ## 6. Resultados medidos
 
-Todos os números abaixo estão em `docs/resultados.json`, gerado pelo pipeline.
+Todos os números abaixo estão em 'docs/resultados.json', gerado pelo pipeline.
 
 **Modelo (período de teste):** AUC-ROC **0,9703**; AUC-PR **0,7049** (a
 métrica exigente com 0,17% de fraude). Calibração: nas faixas extremas o
@@ -251,7 +251,7 @@ Decisões e por quê:
 
 - **Regressão logística própria em NumPy, sem scikit-learn:** coeficientes
   auditáveis, contribuição de cada sinal por alerta
-  (`coeficiente × valor padronizado`) e zero dependência pesada para rodar o
+  ('coeficiente × valor padronizado') e zero dependência pesada para rodar o
   núcleo. Num problema em que a decisão precisa ser justificada para
   compliance e para o cliente barrado, interpretabilidade vale mais que um
   ganho marginal de AUC de um modelo opaco.
@@ -267,13 +267,13 @@ Decisões e por quê:
 - **SQL espelhando o Python:** a regra precisa rodar onde o alerta nasce
   (banco da operação), incluindo curva de captura retrospectiva, taxa de
   falso positivo por dia e SLA de alertas de alta perda esperada esperando.
-- **Base bruta fora do repositório** (`.gitignore`, ~144 MB): o repositório
+- **Base bruta fora do repositório** ('.gitignore', ~144 MB): o repositório
   carrega código, fila pontuada (2 MB) e resultados; a base é baixada por
   script com validação de tamanho.
 
 ## 8. Limitações
 
-- **Sinais anonimizados:** `V1`–`V28` são componentes PCA da fonte; a
+- **Sinais anonimizados:** 'V1'–'V28' são componentes PCA da fonte; a
   justificativa por alerta mostra contribuições desses componentes, não
   sinais nomeados (dispositivo novo, distância geográfica, velocidade,
   beneficiário novo). Numa operação real, o mesmo desenho usa os sinais do
@@ -320,8 +320,8 @@ streamlit run app_streamlit.py
 python -m unittest discover -s tests -v
 ```
 
-O SQL (`sql/01_triagem_alertas.sql`, PostgreSQL) pressupõe uma tabela
-`alertas_fraude` mínima, cuja estrutura está no próprio arquivo.
+O SQL ('sql/01_triagem_alertas.sql', PostgreSQL) pressupõe uma tabela
+'alertas_fraude' mínima, cuja estrutura está no próprio arquivo.
 
 ## 10. Próximos passos do produto
 
@@ -345,4 +345,4 @@ O SQL (`sql/01_triagem_alertas.sql`, PostgreSQL) pressupõe uma tabela
 
 *Projeto de portfólio com dados públicos reais e premissas declaradas. Nenhum
 número simulado é apresentado como medição: resultados vêm do pipeline
-reproduzível acima e estão consolidados em `docs/resultados.json`.*
+reproduzível acima e estão consolidados em 'docs/resultados.json'.*

@@ -77,7 +77,7 @@ subescores explicáveis de 0–100 são combinados:
 
 | Subescore | Peso | O que mede |
 |---|---:|---|
-| Margem até o limite | 45% | `min(LSE−média, média−LIE)/σ` — proximidade da especificação (Cpk instantâneo) |
+| Margem até o limite | 45% | 'min(LSE−média, média−LIE)/σ' — proximidade da especificação (Cpk instantâneo) |
 | Deriva (EWMA λ=0,30) | 25% | Deslocamento persistente da média vs. alvo, suavizando o ruído da amostra |
 | Tendência | 15% | Inclinação das últimas 6 médias afastando do alvo (desgaste em curso) |
 | Sensores | 15% | Temperatura, vibração e desgaste em escala física declarada |
@@ -103,7 +103,7 @@ segregar (padrão: as 15% mais arriscadas) e o modelo diz quais são.
 
 ### 2.3 Fechamento do ciclo (SQL)
 
-Alerta sem acompanhamento vira ruído. O SQL em `sql/` estrutura o ciclo
+Alerta sem acompanhamento vira ruído. O SQL em 'sql/' estrutura o ciclo
 completo: medições em processo → alertas pontuados → desfecho da inspeção
 final → consultas de precisão/recall por turno, antecedência por ciclo de
 ferramenta, custo semanal da NC tardia vs. custo das ações e a lista de
@@ -114,7 +114,7 @@ falsos negativos para revisão de regra/limiar.
 | Frente | Fonte | Natureza |
 |---|---|---|
 | Sensores | **SECOM**, UCI Machine Learning Repository: 1.567 unidades de uma linha real de semicondutores (19/07–17/10/2008), 590 sinais de processo anonimizados, falha conhecida só no teste final: 104 falhas (**6,64%**) | **Real**, pública (CC BY 4.0) |
-| Linha de usinagem | Script `dados/gerar_linha_simulada.py` (semente 42): eixo Ø25,00 mm, especificação 24,94–25,06, σ≈0,014 mm (Cpk inicial ≈1,43), 180 lotes de 400 peças, deriva de ~0,0035 mm/lote por desgaste de ferramenta com troca tardia, causas especiais ocasionais | **Simulado**, declarado |
+| Linha de usinagem | Script 'dados/gerar_linha_simulada.py' (semente 42): eixo Ø25,00 mm, especificação 24,94–25,06, σ≈0,014 mm (Cpk inicial ≈1,43), 180 lotes de 400 peças, deriva de ~0,0035 mm/lote por desgaste de ferramenta com troca tardia, causas especiais ocasionais | **Simulado**, declarado |
 
 Por que as duas? A base real prova que sinais de processo antecipam a falha
 do teste final, mas não traz especificação, lote, turno nem custo — fábrica
@@ -154,7 +154,7 @@ para o time, e a seção 5 mostra o que acontece ao apertar o limiar.
 
 ### 4.2 Custo evitado estimado (premissas declaradas)
 
-Premissas (ajustáveis em `src/alerta.py`, classe `Custos`; âncoras de
+Premissas (ajustáveis em 'src/alerta.py', classe 'Custos'; âncoras de
 hora-máquina/inspeção do exemplo de usinagem citado na seção 1):
 
 - lote de 400 peças; refugo R$ 46/peça; retrabalho R$ 35/peça (15 min a
@@ -182,7 +182,7 @@ eficácias premissadas — serve para dimensionar a ordem de grandeza e para o
 gestor trocar as premissas pelos números da própria planta (o painel Streamlit
 expõe limiares e custo de atraso). A variante ultraconservadora — pagar a ação
 em *todo* lote alertado, sem que a intervenção interrompa a deriva — não se
-paga (R$ 46.892); ela está registrada em `docs/resultados.json` porque expõe
+paga (R$ 46.892); ela está registrada em 'docs/resultados.json' porque expõe
 a condição de sucesso do produto: **o alerta só vale se a ação interromper a
 causa**, não se virar inspeção extra permanente.
 
@@ -247,7 +247,7 @@ com precisão 3× a de sortear.*
   subalerta no futuro (medido durante o desenvolvimento: alertava 6% em vez
   dos 15% orçados).
 - **Custo como premissa explícita e parametrizável**, não como verdade:
-  classe `Custos` documentada, sliders no painel e as duas contabilidades
+  classe 'Custos' documentada, sliders no painel e as duas contabilidades
   (episódio e conservadora) registradas.
 
 ## 6. Arquitetura e estrutura
@@ -274,7 +274,7 @@ com precisão 3× a de sortear.*
 └── tests/test_alerta.py        # 8 testes (unittest)
 ```
 
-Fluxo: medições em processo → `pontuar_lotes` / modelo de sensores → escore +
+Fluxo: medições em processo → 'pontuar_lotes' / modelo de sensores → escore +
 semáforo + ação + custo → painel/CLI para o turno e SQL para o acompanhamento
 semanal (precisão, antecedência, custo, falsos negativos).
 
@@ -307,7 +307,7 @@ python3 -m unittest discover -s tests -v
 ```
 
 Dependências: numpy, pandas, scipy, matplotlib, streamlit. O núcleo
-(`src/alerta.py`) usa só numpy/pandas/scipy.
+('src/alerta.py') usa só numpy/pandas/scipy.
 
 ## 8. Limitações
 

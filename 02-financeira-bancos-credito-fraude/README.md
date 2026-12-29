@@ -21,16 +21,16 @@ inadimplência real vai de **6,1%** (faixa A) a **52,1%** (faixa D).
 - **Classe:** 700 bons (70%) e 300 maus (30%) — desbalanceada, como em banco real.
 - **Valores em DM** (marco alemão, moeda da época da base). Tratamos como
   unidade monetária; a tradução para R$ no custo é ilustrativa e declarada.
-- Download reproduzível: `python dados/baixar_dados.py` → `dados/german.data`.
+- Download reproduzível: 'python dados/baixar_dados.py' → 'dados/german.data'.
   Nenhum dado sintético foi usado neste projeto.
 
 ## Método
 
-1. **EDA** (`imagens/01_eda.png`, `02_eda_historico_duracao.png`): taxa de mau
+1. **EDA** ('imagens/01_eda.png', '02_eda_historico_duracao.png'): taxa de mau
    por saldo em conta e histórico; distribuição de valor e duração.
 2. **Pré-processamento sem vazamento**: imputação (mediana/moda), escala e
-   one-hot dentro de um `Pipeline` do scikit-learn, ajustado só no treino.
-3. **Modelos interpretáveis**: regressão logística com `class_weight=balanced`
+   one-hot dentro de um 'Pipeline' do scikit-learn, ajustado só no treino.
+3. **Modelos interpretáveis**: regressão logística com 'class_weight=balanced'
    e árvore de decisão rasa (profundidade 4), comparados em teste estratificado
    de 30% e validação cruzada de 5 dobras.
 4. **Métricas certas para desbalanceamento**: precisão, recall, AUC-ROC e
@@ -38,13 +38,13 @@ inadimplência real vai de **6,1%** (faixa A) a **52,1%** (faixa D).
 5. **Decisão por custo**: matriz de custo oficial da UCI para esta base
    (falso negativo = 5, falso positivo = 1); varredura de cutoff minimizando
    o custo total.
-6. **Score e faixas**: `score = 1000 × (1 − PD)`, faixas A–D por probabilidade
+6. **Score e faixas**: 'score = 1000 × (1 − PD)', faixas A–D por probabilidade
    prevista fora da amostra (validação cruzada), conferidas contra a
    inadimplência real.
 7. **Monitoramento em SQL**: inadimplência e perda esperada por faixa,
    simulação de política de cutoff, concentração de exposição e safra.
 
-## Resultados (números conferíveis em `docs/resultados.json`)
+## Resultados (números conferíveis em 'docs/resultados.json')
 
 ### EDA — onde o risco mora
 
@@ -74,8 +74,8 @@ recall 0,767 = o modelo pegou 77% dos maus de verdade (no corte 0,5).
 
 Maior coeficiente de risco: finalidade "educação" (A46) e poupança mínima
 (A61, < 100 DM); maior proteção: sem conta corrente (A14) — coerente com a
-EDA — e emprego de 7+ anos (A74). Lista completa em `docs/resultados.json`;
-regras da árvore em `docs/arvore_regras.txt`.
+EDA — e emprego de 7+ anos (A74). Lista completa em 'docs/resultados.json';
+regras da árvore em 'docs/arvore_regras.txt'.
 
 ### Cutoff e custo do erro
 
@@ -113,10 +113,10 @@ python dados/baixar_dados.py        # baixa a base real da UCI
 python src/analise_credito.py       # EDA + modelos + cutoff + faixas
 ```
 
-Saídas: `imagens/*.png`, `docs/resultados.json`,
-`dados/german_credit_processado.csv`, `dados/carteira_scored.csv`.
-SQL de monitoramento: `sql/01_monitoramento_carteira.sql` (PostgreSQL,
-sobre `carteira_scored`).
+Saídas: 'imagens/*.png', 'docs/resultados.json',
+'dados/german_credit_processado.csv', 'dados/carteira_scored.csv'.
+SQL de monitoramento: 'sql/01_monitoramento_carteira.sql' (PostgreSQL,
+sobre 'carteira_scored').
 
 ## Limitações
 

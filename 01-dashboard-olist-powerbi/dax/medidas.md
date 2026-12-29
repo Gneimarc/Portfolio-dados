@@ -1,16 +1,16 @@
 # Medidas DAX — explicadas uma a uma
 
 Todas as medidas assumem o modelo estrela deste projeto:
-`fato_itens` (grão: item), `fato_pedidos` (grão: pedido), `dim_data`
-(marcada como tabela de datas), `dim_cliente`, `dim_produto`, `dim_vendedor`,
-`dim_status`. Relacionamentos 1:N da dimensão para os fatos, direção única.
+'fato_itens' (grão: item), 'fato_pedidos' (grão: pedido), 'dim_data'
+(marcada como tabela de datas), 'dim_cliente', 'dim_produto', 'dim_vendedor',
+'dim_status'. Relacionamentos 1:N da dimensão para os fatos, direção única.
 
 **Convenção central:** pedido válido = status em
-`delivered, shipped, invoiced, approved`. Para não repetir esse filtro em
+'delivered, shipped, invoiced, approved'. Para não repetir esse filtro em
 toda medida, crie primeiro a medida-base e derive as outras dela.
 
 > Formato sugerido em cada medida. No Power BI: clique na tabela
-> `fato_pedidos` → **Nova medida** → cole o código → ajuste o formato.
+> 'fato_pedidos' → **Nova medida** → cole o código → ajuste o formato.
 
 ---
 
@@ -24,7 +24,7 @@ CALCULATE (
 )
 ```
 - **O que faz:** soma o preço dos itens (sem frete) só de pedidos válidos.
-- **Por quê no fato_itens:** receita nasce no item. Somar `receita_pedido`
+- **Por quê no fato_itens:** receita nasce no item. Somar 'receita_pedido'
   do fato_pedidos também funciona, mas o fato_itens permite cortar por
   categoria e vendedor — o fato_pedidos não tem produto.
 - **Formato:** moeda R$ com 2 casas. **Valor esperado sem filtros: R$ 13.433.961,52.**
@@ -59,7 +59,7 @@ CALCULATE (
 ```dax
 Ticket Medio = DIVIDE ( [Receita], [Pedidos] )
 ```
-- `DIVIDE` em vez de `/`: retorna em branco se o denominador for zero,
+- 'DIVIDE' em vez de '/': retorna em branco se o denominador for zero,
   em vez de erro. Esperado: **R$ 137,22**.
 
 ## 5. Clientes únicos
@@ -67,8 +67,8 @@ Ticket Medio = DIVIDE ( [Receita], [Pedidos] )
 ```dax
 Clientes Unicos = DISTINCTCOUNT ( dim_cliente[customer_unique_id] )
 ```
-- **Armadilha clássica da Olist:** `customer_id` muda a cada pedido;
-  quem identifica a pessoa é `customer_unique_id`. Contar `customer_id`
+- **Armadilha clássica da Olist:** 'customer_id' muda a cada pedido;
+  quem identifica a pessoa é 'customer_unique_id'. Contar 'customer_id'
   daria ~99 mil "clientes" falsos. Esperado (com filtro de válidos via
   relacionamento): **94.699**. Sem filtro de status o número sobe um pouco;
   documente qual versão você mostra.
@@ -112,7 +112,7 @@ Taxa de Atraso = DIVIDE ( [Pedidos Atrasados], [Pedidos Entregues] )
 ```dax
 Avaliacao Media = AVERAGE ( fato_pedidos[nota_avaliacao] )
 ```
-Esperado: **4,09** (4,086). `AVERAGE` ignora nulos — 768 pedidos sem nota
+Esperado: **4,09** (4,086). 'AVERAGE' ignora nulos — 768 pedidos sem nota
 não puxam a média para baixo. Cortando por atraso: no prazo **4,29**,
 atrasado **2,57**. É o gráfico mais importante do painel.
 
@@ -149,8 +149,8 @@ CALCULATE ( [Receita], DATEADD ( dim_data[data], -1, MONTH ) )
 Crescimento Mensal % =
 DIVIDE ( [Receita] - [Receita Mes Anterior], [Receita Mes Anterior] )
 ```
-- Exige `dim_data` marcada como tabela de datas e relacionamento ativo
-  com os dois fatos. Sem isso, `DATEADD` retorna erro ou branco.
+- Exige 'dim_data' marcada como tabela de datas e relacionamento ativo
+  com os dois fatos. Sem isso, 'DATEADD' retorna erro ou branco.
 - Cuidado com os extremos da base: set–dez/2016 é esparso e set–out/2018
   está incompleto; crescimento nesses meses não significa nada.
 
@@ -169,7 +169,7 @@ DIVIDE (
     CALCULATE ( [Receita], ALL ( dim_produto[categoria] ) )
 )
 ```
-- `ALL` remove o filtro de categoria do denominador, mantendo os demais
+- 'ALL' remove o filtro de categoria do denominador, mantendo os demais
   filtros (período, UF). É o padrão para "% do total" em tabela.
 
 ## 15. Frete como % da receita
